@@ -132,8 +132,7 @@ def build(args):
               "ONN26_BOOTLOADER": bl, "ONN26_SLOT": args.slot}
     (out / "onn26_binding.h").write_text("".join(
         "#define " + k + " " + json.dumps(v) + "\n" for k, v in header.items()))
-    compiler = args.ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang"
-    command([compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIE", "-pie",
+    command([*o.ndk_clang(args.ndk), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIE", "-pie",
              "-I", out, o.ROOT / "native/dsu_console.c", "-o", out / "onn26-su"], out / "native-build.log",
              "Compiling the temporary root helper")
 

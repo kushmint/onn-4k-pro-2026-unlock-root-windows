@@ -20,3 +20,6 @@ AGENTS.md
 *.elf
 adbkey*
 onn26_binding.h
+
+# Windows bundle build output
+dist/

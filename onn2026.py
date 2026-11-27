@@ -2,7 +2,6 @@
 """Pinned jarvis2 workflow. No startup edits or automatic write/reboot retries."""
 import argparse
 from contextlib import contextmanager, ExitStack, nullcontext
-import fcntl
 import hashlib
 import json
 import os
@@ -20,6 +19,27 @@ from datetime import datetime, timezone
 from connection_identity import FIELDS
 from guide_core import Stop, require, now
 
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
+
+
+def _lock_exclusive_nonblocking(handle):
+    """Take an exclusive, non-blocking advisory lock; raise BlockingIOError if held.
+
+    On POSIX this is flock(LOCK_EX | LOCK_NB); on Windows it is a one-byte
+    msvcrt.locking region. Both release automatically when the handle closes.
+    """
+    if sys.platform == "win32":
+        try:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            raise BlockingIOError(str(error)) from None
+    else:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
 ROOT = Path(__file__).resolve().parent
 PROFILE = json.loads((ROOT / "profile.json").read_text())
 IDENTITY = FIELDS
@@ -27,6 +47,30 @@ UNLOCKED = {"ro.boot.flash.locked": "0", "ro.boot.vbmeta.device_state": "unlocke
             "ro.boot.verifiedbootstate": "orange"}
 MODIFYING_COMMANDS = {"fetch-inputs", "unlock", "prepare-root", "build-dsu", "stage-dsu", "boot-dsu",
                       "install-root", "cleanup-root", "disable-updates", "enable-updates"}
+
+# The NDK ships a host-specific prebuilt toolchain. Pick the right one for this OS.
+NDK_PREBUILT = {"win32": "windows-x86_64", "darwin": "darwin-x86_64"}.get(sys.platform, "linux-x86_64")
+NDK_TARGET = "armv7a-linux-androideabi28"
+
+
+def ndk_clang_binary(ndk):
+    """The host clang launcher inside an unpacked NDK for this operating system."""
+    base = Path(ndk) / "toolchains/llvm/prebuilt" / NDK_PREBUILT / "bin"
+    if sys.platform == "win32":
+        return base / "clang.exe"
+    return base / (NDK_TARGET + "-clang")
+
+
+def ndk_clang(ndk):
+    """Argv prefix that compiles for the device's armeabi-v7a userspace.
+
+    POSIX uses the NDK's triple-named wrapper unchanged so reviewed binaries stay
+    reproducible. On Windows that wrapper is a .cmd CreateProcess cannot launch,
+    so clang.exe is called directly with the same --target it would have passed.
+    """
+    if sys.platform == "win32":
+        return [str(ndk_clang_binary(ndk)), "--target=" + NDK_TARGET]
+    return [str(ndk_clang_binary(ndk))]
 
 
 @contextmanager
@@ -36,9 +80,9 @@ def operation_lock(work):
     with ExitStack() as stack:
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
-            lock = stack.enter_context((directory / "guide.lock").open("a"))
+            lock = stack.enter_context((directory / "guide.lock").open("a+"))
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _lock_exclusive_nonblocking(lock)
             except BlockingIOError:
                 raise Stop("Another guide is already open or a modifying command is using these records. "
                            "Finish it before starting another.") from None

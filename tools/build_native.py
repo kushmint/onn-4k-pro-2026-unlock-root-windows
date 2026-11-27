@@ -5,22 +5,24 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import onn2026 as o
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ndk', required=True, type=Path, help='Android NDK r28c directory')
     args = parser.parse_args()
-    compiler = args.ndk / 'toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang'
     (ROOT / 'work').mkdir(exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix='native-rebuild-', dir=ROOT / 'work'))
     manifest = json.loads((ROOT / 'NATIVE_SHA256.json').read_text())
     results = {}
     for name in ('read_state', 'unlock_once'):
-        command = [str(compiler), '-std=c11', '-D_GNU_SOURCE', '-O2', '-Wall', '-Wextra',
+        command = [*o.ndk_clang(args.ndk), '-std=c11', '-D_GNU_SOURCE', '-O2', '-Wall', '-Wextra',
                    '-Werror', '-fPIE', '-pie', str(ROOT / 'native' / (name + '.c')),
                    '-o', str(output / name)]
         subprocess.run(command, check=True)

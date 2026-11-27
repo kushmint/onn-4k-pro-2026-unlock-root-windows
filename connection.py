@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import sys
 import uuid
 
 from connection_identity import matches, select_unique, validate_binding
@@ -178,6 +179,91 @@ def connected_target(device, current, endpoint, services=None):
     return found[0] if found else endpoint
 
 
+def _windows_host_interfaces():
+    """Enumerate local IPv4 interfaces via the Windows IP Helper API.
+
+    Returns the same shape `ip -j -4 addr show` produces on Linux so active_lans()
+    stays identical across platforms. Only up-and-running adapters are reported.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class SOCKET_ADDRESS(ctypes.Structure):
+        _fields_ = [("lpSockaddr", ctypes.c_void_p), ("iSockaddrLength", ctypes.c_int)]
+
+    class IP_ADAPTER_UNICAST_ADDRESS(ctypes.Structure):
+        pass
+    IP_ADAPTER_UNICAST_ADDRESS._fields_ = [
+        ("Length", wintypes.ULONG), ("Flags", wintypes.DWORD),
+        ("Next", ctypes.POINTER(IP_ADAPTER_UNICAST_ADDRESS)),
+        ("Address", SOCKET_ADDRESS),
+        ("PrefixOrigin", ctypes.c_int), ("SuffixOrigin", ctypes.c_int), ("DadState", ctypes.c_int),
+        ("ValidLifetime", wintypes.ULONG), ("PreferredLifetime", wintypes.ULONG),
+        ("LeaseLifetime", wintypes.ULONG), ("OnLinkPrefixLength", ctypes.c_ubyte)]
+
+    class IP_ADAPTER_ADDRESSES(ctypes.Structure):
+        pass
+    IP_ADAPTER_ADDRESSES._fields_ = [
+        ("Length", wintypes.ULONG), ("IfIndex", wintypes.DWORD),
+        ("Next", ctypes.POINTER(IP_ADAPTER_ADDRESSES)),
+        ("AdapterName", ctypes.c_char_p),
+        ("FirstUnicastAddress", ctypes.POINTER(IP_ADAPTER_UNICAST_ADDRESS)),
+        ("FirstAnycastAddress", ctypes.c_void_p), ("FirstMulticastAddress", ctypes.c_void_p),
+        ("FirstDnsServerAddress", ctypes.c_void_p),
+        ("DnsSuffix", wintypes.LPWSTR), ("Description", wintypes.LPWSTR),
+        ("FriendlyName", wintypes.LPWSTR),
+        ("PhysicalAddress", ctypes.c_ubyte * 8), ("PhysicalAddressLength", wintypes.ULONG),
+        ("Flags", wintypes.ULONG), ("Mtu", wintypes.ULONG), ("IfType", wintypes.DWORD),
+        ("OperStatus", ctypes.c_int)]
+
+    AF_INET = 2
+    GAA_FLAGS = 0x0002 | 0x0004 | 0x0008  # skip anycast, multicast, DNS servers
+    gaa = ctypes.windll.iphlpapi.GetAdaptersAddresses
+    size = wintypes.ULONG(0)
+    gaa(AF_INET, GAA_FLAGS, None, None, ctypes.byref(size))
+    buffer = ctypes.create_string_buffer(size.value)
+    if gaa(AF_INET, GAA_FLAGS, None,
+           ctypes.cast(buffer, ctypes.POINTER(IP_ADAPTER_ADDRESSES)), ctypes.byref(size)) != 0:
+        return []
+    interfaces = []
+    adapter = ctypes.cast(buffer, ctypes.POINTER(IP_ADAPTER_ADDRESSES))
+    while adapter:
+        node = adapter.contents
+        up = node.OperStatus == 1  # IfOperStatusUp
+        point_to_point = node.IfType in (23, 131)  # PPP / tunnel
+        addr_info = []
+        unicast = node.FirstUnicastAddress
+        while unicast:
+            sockaddr = unicast.contents.Address.lpSockaddr
+            if sockaddr:
+                family = ctypes.cast(sockaddr, ctypes.POINTER(ctypes.c_ushort)).contents.value
+                if family == AF_INET:
+                    raw = ctypes.cast(sockaddr + 4, ctypes.POINTER(ctypes.c_ubyte * 4)).contents
+                    addr_info.append({"family": "inet", "scope": "global",
+                                      "local": ".".join(str(b) for b in raw),
+                                      "prefixlen": int(unicast.contents.OnLinkPrefixLength)})
+            unicast = unicast.contents.Next
+        flags = (["UP", "LOWER_UP"] if up else []) + (["POINTOPOINT"] if point_to_point else [])
+        interfaces.append({"ifname": node.FriendlyName or node.AdapterName.decode(errors="replace"),
+                           "flags": flags, "addr_info": addr_info})
+        adapter = node.Next
+    return interfaces
+
+
+def lan_interfaces(session, label, check=True):
+    """Host IPv4 interfaces in `ip -j` form, journaled where a subprocess is used."""
+    if sys.platform == "win32":
+        interfaces = _windows_host_interfaces()
+        session.counter += 1
+        o.save(session.path / f"{session.counter:03d}-{label}.json",
+               {"at": o.now(), "argv": ["GetAdaptersAddresses"], "returncode": 0,
+                "timed_out": False, "interfaces": interfaces})
+        return interfaces
+    result = session.run(label, ["ip", "-j", "-4", "addr", "show", "scope", "global"],
+                         timeout=5, check=check)
+    return json.loads(result.get("stdout") or "[]")
+
+
 def active_lans(interfaces):
     """At most four active private LAN /24s (or narrower); exclude VPN/virtual links."""
     o.require(isinstance(interfaces, list), "Unexpected host network information")
@@ -210,8 +296,7 @@ def probe(address):
 
 
 def scan(session):
-    result = session.run("host-lans", ["ip", "-j", "-4", "addr", "show", "scope", "global"], timeout=5)
-    networks, own = active_lans(json.loads(result["stdout"]))
+    networks, own = active_lans(lan_interfaces(session, "host-lans"))
     o.require(networks, "No active private IPv4 LAN found; use reconnect --candidate IP")
     addresses = sorted({str(address) for network in networks for address in network.hosts()
                         if str(address) not in own})
@@ -291,9 +376,7 @@ def reconnect(device, connection_path, candidate=None, scan_lan=False):
             try:
                 device_host = last_ip.split(":")[0]
                 device_net = ipaddress.IPv4Network((device_host, 24), strict=False)
-                _, own = active_lans(json.loads(
-                    device.s.run("host-lans-dev", ["ip", "-j", "-4", "addr", "show", "scope", "global"],
-                                 timeout=5, check=False).get("stdout", "[]")))
+                _, own = active_lans(lan_interfaces(device.s, "host-lans-dev", check=False))
                 device_addresses = [str(a) for a in device_net.hosts() if str(a) not in own]
                 with ThreadPoolExecutor(max_workers=32) as pool:
                     device_found = sorted({v for v in pool.map(probe, device_addresses) if v})

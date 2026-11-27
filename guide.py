@@ -56,11 +56,17 @@ def find_ndk(explicit=None):
 
 
 def host_setup(args, ui):
-    o.require(platform.system() == "Linux" and platform.machine() in ("x86_64", "AMD64"),
-              "This release needs an x86-64 Linux computer.")
-    missing = [name for name in ("ip", args.mkfs_erofs, args.fsck_erofs, args.secilc) if not shutil.which(name)]
-    o.require(not missing, "Install these computer tools before continuing: " + ", ".join(missing) +
-              ". On Debian/Ubuntu: sudo apt-get install adb iproute2 erofs-utils secilc")
+    is_windows = sys.platform == "win32"
+    o.require(platform.system() in ("Linux", "Windows") and platform.machine() in ("x86_64", "AMD64"),
+              "This release needs an x86-64 Linux or Windows computer.")
+    # Windows has no iproute2; connection.scan enumerates local subnets natively there.
+    required = (args.mkfs_erofs, args.fsck_erofs, args.secilc) if is_windows \
+        else ("ip", args.mkfs_erofs, args.fsck_erofs, args.secilc)
+    missing = [name for name in required if not shutil.which(name)]
+    install_hint = (". The Windows bundle supplies these; run it through run_onn2026.bat so they are on PATH."
+                    if is_windows else
+                    ". On Debian/Ubuntu: sudo apt-get install adb iproute2 erofs-utils secilc")
+    o.require(not missing, "Install these computer tools before continuing: " + ", ".join(missing) + install_hint)
     check_erofs_tools(args.mkfs_erofs, args.fsck_erofs)
     ndk = find_ndk(args.ndk)
     if ndk is None:
@@ -73,8 +79,9 @@ def host_setup(args, ui):
               re.search(r"^Pkg\.Revision\s*=\s*" + re.escape(o.PROFILE["ndk_version"]) + r"\s*$",
                         (ndk / "source.properties").read_text(), re.M),
               "That folder is not Android NDK " + o.PROFILE["ndk_version"])
-    compiler = ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang"
-    o.require(compiler.is_file() and os.access(compiler, os.X_OK), "The NDK's Linux compiler is missing")
+    compiler = o.ndk_clang_binary(ndk)
+    o.require(compiler.is_file() and (is_windows or os.access(compiler, os.X_OK)),
+              "The NDK's host compiler is missing: " + str(compiler))
     key = args.adb_public_key.expanduser().resolve()
     o.require(key.is_file(), "Authorize this computer for debugging first; its ADB public key is missing")
     contents = key.read_bytes()

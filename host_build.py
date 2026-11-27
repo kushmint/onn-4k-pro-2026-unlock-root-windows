@@ -2,6 +2,7 @@
 import os
 import signal
 import subprocess
+import sys
 import time
 
 import onn2026 as o
@@ -11,9 +12,25 @@ BUILD_TIMEOUT_SECONDS = 15 * 60
 CANCEL_GRACE_SECONDS = 2
 OUTPUT_TAIL_BYTES = 65536
 
+# Place each build in its own process group (POSIX) or Windows process group so
+# the whole tool tree can be stopped together, even children of an exited builder.
+if sys.platform == "win32":
+    CHILD_GROUP_KWARGS = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+else:
+    CHILD_GROUP_KWARGS = {"start_new_session": True}
+
 
 def stop_process_group(process):
     """Stop this build and its tools, including children of an exited builder."""
+    if sys.platform == "win32":
+        if process.poll() is not None:
+            process.wait()
+            return
+        # taskkill /T stops the whole descendant tree; /F forces it.
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                       capture_output=True, check=False)
+        process.wait()
+        return
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -73,7 +90,7 @@ def run(session, label, argv, emit=None):
     try:
         with log.open("xb") as output, log.open("r", errors="replace") as reader:
             process = subprocess.Popen(record["argv"], stdout=output, stderr=subprocess.STDOUT,
-                                       start_new_session=True)
+                                       **CHILD_GROUP_KWARGS)
             record["pid"] = process.pid
             # Tail a regular file so a descendant retaining stdout cannot block
             # cancellation or prevent us noticing that the builder has exited.
