@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172019">
+  <title>2026 onn 4K Pro — Unlock &amp; Root · US &amp; Canada | kushmint</title>
+  <meta name="description" content="A guided network installer for unlocking and permanent Magisk root on the 2026 onn 4K Pro — US and Canadian models. Android 14 firmware support, measured results, no USB cable required.">
+  <link rel="canonical" href="https://kushmint.github.io/onn-4k-pro-2026-unlock-root/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="kushmint">
+  <meta property="og:title" content="2026 onn 4K Pro — Unlock &amp; Root · US &amp; Canada">
+  <meta property="og:description" content="Your 2026 onn, with permanent Magisk root. US and Canadian models fully supported. A guided Linux installer for Android 14 — no USB cable required.">
+  <meta property="og:url" content="https://kushmint.github.io/onn-4k-pro-2026-unlock-root/">
+  <meta property="og:image" content="https://kushmint.github.io/onn-4k-pro-2026-unlock-root/assets/onn-4k-pro-us-and-canada.jpg">
+  <meta property="og:image:alt" content="US and Canadian 2026 onn 4K Pro boxes side by side.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026 onn 4K Pro — Unlock &amp; Root · US &amp; Canada">
+  <meta name="twitter:description" content="Exact firmware. Permanent root. US &amp; Canada. One guided walkthrough.">
+  <meta name="twitter:image" content="https://kushmint.github.io/onn-4k-pro-2026-unlock-root/assets/onn-4k-pro-us-and-canada.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "2026 onn 4K Pro unlock and permanent root — US & Canada",
+    "description": "Guided network unlock and root for jarvis2 and jarvis2_row on Android 14. US and Canadian models fully supported with network-only DSU root — no USB cable required.",
+    "author": {"@type": "Organization", "name": "kushmint", "url": "https://github.com/kushmint"},
+    "mainEntityOfPage": "https://kushmint.github.io/onn-4k-pro-2026-unlock-root/",
+    "image": "https://kushmint.github.io/onn-4k-pro-2026-unlock-root/assets/onn-4k-pro-us-and-canada.jpg",
+    "datePublished": "2026-11-15",
+    "dateModified": "2026-11-15",
+    "inLanguage": "en"
+  }
+  </script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <aside class="credit-strip" aria-label="Fork credit">
+    <div class="container credit-inner">
+      <p>Fork of <a href="https://github.com/openensemble/onn-4k-pro-2026-unlock-root">openensemble/onn-4k-pro-2026-unlock-root</a> — original unlock method and guided installer by OpenEnsemble.</p>
+    </div>
+  </aside>
+
+  <aside class="support-strip" aria-label="Support this project">
+    <div class="container support-inner">
+      <p>If you found this useful, consider donating.</p>
+      <a href="#support">Support the project <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://github.com/kushmint" aria-label="kushmint on GitHub">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M11 12h14M11 18h10M11 24h14" stroke="#c6ed89" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>kushmint<small>ONN RESEARCH</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="section-link" href="#compatibility">Compatibility</a>
+        <a class="section-link" href="#results">Results</a>
+        <a class="nav-github" href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>2026 MODEL · JARVIS2 + JARVIS2_ROW</p>
+        <h1 id="hero-title">Your onn.<br>Your <span class="highlight">control.</span></h1>
+        <p class="hero-product">2026 onn 4K Pro unlock &amp; root — US &amp; Canada</p>
+        <p class="hero-description">Unlock your bootloader and install permanent Magisk root with a guided walkthrough on your Linux computer. Connect over your home network and follow the prompts — no USB cable required.</p>
+        <span class="version-badge">v1.0.0</span>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#start">Get started <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#compatibility">Check your firmware <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="hero-note">Android 14 · Build 15640252 · No USB cable required · US &amp; Canada</p>
+      </div>
+      <figure class="device-figure">
+        <div class="figure-heading"><span>THE SUPPORTED HARDWARE</span><span class="year-tag">2026</span></div>
+        <img src="assets/onn-4k-pro-us-and-canada.jpg" width="800" height="533" alt="US and Canadian 2026 onn 4K Pro boxes side by side." fetchpriority="high">
+        <figcaption>
+          <div><strong>US and Canadian 2026 onn 4K Pro — both fully supported.</strong><span>2026 hardware · jarvis2 + jarvis2_row · S905X5M / S7D</span></div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="scope-strip">
+      <div class="container scope-inner">
+        <span class="eyebrow">MODEL MATTERS</span>
+        <p>This installer supports both the <strong>US and Canadian 2026 onn 4K Pro</strong> on the exact firmware profiles below.</p>
+      </div>
+    </div>
+
+    <section class="section compatibility-section" id="compatibility" aria-labelledby="compatibility-title">
+      <div class="container compatibility-layout">
+        <div class="compatibility-copy">
+          <p class="eyebrow">01 / CHECK BEFORE YOU START</p>
+          <h2 id="compatibility-title">Exact firmware.<br>Checked before changes.</h2>
+          <p>The script checks the physical unit, firmware, bootloader and active slot before making changes. A mismatch stops the process.</p>
+          <p>Both the <strong>US (jarvis2)</strong> and <strong>Canadian/ROW (jarvis2_row)</strong> models are supported. The installer auto-detects your variant.</p>
+          <a class="text-link" href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root/blob/main/profile.json">View the supported profiles <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="spec-sheets-dual">
+          <div class="spec-sheet">
+            <p class="spec-heading"><span class="status-dot" aria-hidden="true"></span>US — JARVIS2</p>
+            <dl>
+              <div><dt>Device</dt><dd>2026 onn 4K Pro <code>jarvis2</code></dd></div>
+              <div><dt>Android</dt><dd>14 <span class="spec-secondary">API 34</span></dd></div>
+              <div><dt>Build</dt><dd><code>URO3.260203.035.A1</code><br><strong>15640252</strong></dd></div>
+              <div><dt>Security patch</dt><dd><code>2026-06-01</code></dd></div>
+              <div><dt>Bootloader</dt><dd><code>01.01.260525.135322</code></dd></div>
+              <div><dt>Active slot</dt><dd><code>_a</code> or <code>_b</code></dd></div>
+              <div><dt>Userspace</dt><dd>ARM32 <code>armeabi-v7a</code></dd></div>
+              <div><dt>Root target</dt><dd>Active <code>init_boot_a</code> or <code>init_boot_b</code> <span class="spec-secondary">8 MiB</span></dd></div>
+            </dl>
+          </div>
+          <div class="spec-sheet">
+            <p class="spec-heading"><span class="status-dot" aria-hidden="true"></span>CANADA / ROW — JARVIS2_ROW</p>
+            <dl>
+              <div><dt>Device</dt><dd>2026 onn 4K Pro <code>jarvis2_row</code></dd></div>
+              <div><dt>Android</dt><dd>14 <span class="spec-secondary">API 34</span></dd></div>
+              <div><dt>Build</dt><dd><code>URO3.260203.009.A2</code><br><strong>15016191</strong></dd></div>
+              <div><dt>Bootloader</dt><dd><code>01.01.260304.134947</code></dd></div>
+              <div><dt>Serial prefix</dt><dd><code>JCA</code></dd></div>
+              <div><dt>Partition layout</dt><dd>Identical to US</dd></div>
+              <div><dt>ABI</dt><dd><code>armeabi-v7a</code></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container how-it-works-section" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / HOW IT WORKS</p>
+          <h2 id="how-title">Network-only DSU root.<br>No USB cable.</h2>
+        </div>
+      </div>
+      <div class="how-grid">
+        <div class="how-step">
+          <span class="how-number">1</span>
+          <h3>Download &amp; build</h3>
+          <p>The guide downloads the US OTA, builds a temporary Android system image, and prepares it for your box.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-number">2</span>
+          <h3>Stock rehearsal boot</h3>
+          <p>First DSU boot: a stock rehearsal to confirm DSU works on your hardware and your box returns to normal afterward.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-number">3</span>
+          <h3>Root installation boot</h3>
+          <p>Second DSU boot: auto-bypasses setup wizard, installs Magisk, and flashes the patched <code>init_boot</code> to your active slot.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-number">4</span>
+          <h3>Permanent root</h3>
+          <p>Reboot back to your own Android with permanent Magisk root. The guide cleans up: wipes the temporary DSU system and deletes uploaded images.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="start" aria-labelledby="start-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / ONE GUIDED WALKTHROUGH</p><h2 id="start-title">Run the script.<br>Follow the prompts.</h2></div>
+        <a class="text-link" href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root#readme">Full README <span aria-hidden="true">↗</span></a>
+      </div>
+      <aside class="risk-note" aria-labelledby="risk-title">
+        <span class="risk-symbol" aria-hidden="true">!</span>
+        <div>
+          <h3 id="risk-title">Read this before unlocking.</h3>
+          <p><strong>Unlocking requires a factory reset in Android Recovery on the TV. It erases all user apps, accounts, settings and other local data. Unlocking or rooting could permanently brick it.</strong> Back up anything you want to keep. After the unlock reboot, follow recovery's on-screen controls to complete the reset. A proven way to restore a bad root installation is not available for this workflow.</p>
+          <p>The script asks you to choose <strong>Accept</strong> or <strong>Decline</strong>. <a href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root/blob/main/docs/RECOVERY.md">Read the recovery limitations ↗</a></p>
+        </div>
+      </aside>
+      <div class="start-layout">
+        <div class="requirements">
+          <h3>What you need</h3>
+          <ul>
+            <li>An <strong>x86-64 Linux computer</strong>, Python 3.10+ and at least 12 GiB free.</li>
+            <li>The supported onn firmware, at least <strong>8 GiB free</strong>, a TV, its remote and steady power.</li>
+            <li>Your computer and onn on the <strong>same network</strong>.</li>
+            <li>Android NDK <strong>28.2.13676358</strong>, installed through Android SDK Manager.</li>
+          </ul>
+          <p>The guide finds the NDK or asks for its folder. It explains how to enable Developer mode, USB debugging and Wi-Fi debugging, including after the unlock reset.</p>
+          <p>Enter the onn's IP address the first time. Give it any name you like; its hardware serial keeps the correct unit selected.</p>
+        </div>
+        <div class="commands">
+          <div class="code-block">
+            <div class="code-heading"><span>01 · HOST PACKAGES · DEBIAN / UBUNTU</span><button class="copy-button" hidden type="button" data-copy="packages-command" data-label="Package command" aria-label="Copy the host package installation command">Copy</button></div>
+            <pre tabindex="0" aria-label="Host package installation command"><code id="packages-command">sudo apt-get install git python3 adb iproute2 erofs-utils secilc</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-heading"><span>02 · GET THE FILES &amp; START</span><button class="copy-button" hidden type="button" data-copy="guide-command" data-label="Guide commands" aria-label="Copy the commands to download and start the guide">Copy</button></div>
+            <pre tabindex="0" aria-label="Commands to download and start the guide"><code id="guide-command">git clone https://github.com/kushmint/onn-4k-pro-2026-unlock-root.git
+cd onn-4k-pro-2026-unlock-root
+python3 onn2026.py</code></pre>
+          </div>
+          <p class="command-note">Run these commands on your Linux computer. The script manages unlocking, root installation, verification and disabling automatic system updates. It auto-detects US and Canadian models.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section evidence-section" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-heading"><div><p class="eyebrow">04 / THE EVIDENCE</p><h2 id="results-title">Permanent root, verified.<br>Both variants tested.</h2></div></div>
+        <div class="evidence-grid">
+          <article class="evidence-tested">
+            <p class="evidence-label"><span class="status-dot" aria-hidden="true"></span>WHAT WAS TESTED</p>
+            <h3>US and Canadian hardware verified.</h3>
+            <ul>
+              <li><strong>US jarvis2</strong> (openensemble): Persistent unlock and <strong>Magisk 30.7 root</strong>, slot B measured, slot A community reports.</li>
+              <li><strong>Canada/ROW jarvis2_row</strong> (kushmint): Full network-only DSU root path verified on hardware (JCA2627000951, slot A, November 15, 2026).</li>
+              <li>Complete DSU lifecycle: OTA download, image build, stock rehearsal boot, root installation boot, <code>init_boot</code> flash + readback, DSU removal, cleanup.</li>
+              <li>Fastboot also independently verified on jarvis2_row.</li>
+            </ul>
+            <a class="text-link" href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root/blob/main/docs/RESULTS.md">Read the measured results <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="evidence-untested">
+            <p class="evidence-label">WHAT WAS NOT TESTED</p>
+            <h3>These limits still apply.</h3>
+            <ul>
+              <li>Recovery after power loss or an unbootable modified <code>init_boot</code> image.</li>
+              <li>ROW slot B.</li>
+              <li>Every recovery, interruption and reconnect path on real hardware.</li>
+            </ul>
+            <p>A stock backup does not guarantee recovery. The guide warns about risks before each destructive step.</p>
+            <a class="text-link" href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root/blob/main/docs/BUILD.md">Validation details <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <p class="section-footnote">US results recorded November 10, 2026. Canada/ROW results recorded November 15, 2026.</p>
+      </div>
+    </section>
+
+    <section class="section container faq-layout" aria-labelledby="faq-title">
+      <div><p class="eyebrow">05 / GOOD TO KNOW</p><h2 id="faq-title">A few practical<br>details.</h2></div>
+      <div class="faq-list">
+        <details><summary>Does this work on the Canadian onn?</summary><p>Yes. The guide auto-detects <code>jarvis2_row</code> and handles everything. Same hardware, same process, fully verified on real Canadian hardware.</p></details>
+        <details><summary>Can this handle multiple onns or a changed IP?</summary><p>Yes. Add each supported 2026 unit once using its IP address, then choose it from the saved-device list. Each keeps its own progress and backups. After an address change, the guide looks for the same hardware serial. If it cannot verify the unit, it asks for help rather than selecting a different onn. Both US and Canadian units can be managed side by side.</p></details>
+        <details><summary>Does the script handle the restarts?</summary><p>It requests the unlock, verified root-install and temporary-system restarts automatically. After the unlock reboot, you must complete the factory reset in Android Recovery on the TV; this erases all user apps, accounts, settings and other local data. The temporary-system return test still needs one physical power cycle. Magisk handles its own setup restart after you accept its message on the TV. An uncertain reboot request is never automatically repeated.</p></details>
+        <details><summary>Can I stop and continue later?</summary><p>Type <code>q</code> at a prompt, then run <code>python3 onn2026.py</code> again to continue. Keep the computer's <code>work/</code> folder with its progress, backups and attempt records. An uncertain write or reboot stops for inspection instead of being replayed.</p></details>
+        <details><summary>What happens to automatic updates?</summary><p>The guide disables automatic Android system-update scheduling and checks the setting before reporting completion. App updates are separate, and manual system updates remain available. This works the same on both US and Canadian models.</p></details>
+      </div>
+    </section>
+
+    <section class="support-section" id="support" aria-labelledby="support-title">
+      <div class="container support-layout">
+        <div class="support-copy"><p class="eyebrow">SUPPORT THE PROJECT</p><h2 id="support-title">Found this useful?</h2><p>If you found this useful, consider a donation. Building and testing Canada/ROW support took real hardware, real time, and a lot of debugging.</p></div>
+        <div class="wallet-list">
+          <div class="wallet"><div class="wallet-heading"><h3>Bitcoin</h3><button class="copy-button" hidden type="button" data-copy="bitcoin-address" data-label="Bitcoin address" aria-label="Copy Bitcoin address">Copy</button></div><code id="bitcoin-address">bc1qneqyj49zvxceyxt4vupnqlet2n7kxppgelqv8w9qdf3xzw98t5tqcqw7xy</code><p>Only on the Bitcoin network.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-inner"><p><strong>kushmint</strong><span>2026 onn 4K Pro · Unlock &amp; root · US &amp; Canada</span></p><div><a href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root">GitHub ↗</a><a href="https://github.com/kushmint/onn-4k-pro-2026-unlock-root/blob/main/THIRD_PARTY.md">Licenses ↗</a><span class="footer-credit">Original unlock method by OpenEnsemble</span></div></div></footer>
+  <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+</body>
+</html>
