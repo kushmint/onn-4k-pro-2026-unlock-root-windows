@@ -9,17 +9,9 @@
 
 ## Windows quick start
 
-1. Download **`onn2026-windows.zip`** from the
-   [latest release](https://github.com/kushmint/onn-4k-pro-2026-unlock-root-windows/releases/latest)
-   and extract the whole folder.
-2. On the onn, enable **Developer options**, turn on **network debugging**, and connect it to the
-   same network as your PC.
-3. Double-click **`run_onn2026.bat`**. No administrator rights are needed. The first run downloads the
-   Android build tools once (about 1 GB), then the guide starts.
-4. Follow the on-screen steps. The guide unlocks the onn, roots it with Magisk, verifies root and
-   turns off automatic system updates.
-
-The zip includes its own Python, `adb` and the image-build tools, so nothing is installed on your PC.
+Download **`onn2026-windows.zip`** from the
+[latest release](https://github.com/kushmint/onn-4k-pro-2026-unlock-root-windows/releases/latest)
+and run **`run_onn2026.bat`** from it. The batch file walks you through everything else.
 
 ### Modules and players are installed at the end
 
