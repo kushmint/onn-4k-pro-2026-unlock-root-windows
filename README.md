@@ -1,4 +1,51 @@
-# 2026 onn 4K Pro — unlock and permanent root
+# 2026 onn 4K Pro — unlock and permanent root (Windows port)
+
+> **This is the Windows port** of my Linux tool,
+> **[kushmint/onn-4k-pro-2026-unlock-root](https://github.com/kushmint/onn-4k-pro-2026-unlock-root)**.
+> The device-side steps and every safety check are the same as the Linux original. Only the
+> PC side was changed, so it runs natively on Windows 10/11 with no Linux, WSL or Python install needed.
+> For the full background, measured results and Linux instructions, see the
+> [Linux original](https://github.com/kushmint/onn-4k-pro-2026-unlock-root).
+
+## Windows quick start
+
+1. Download **`onn2026-windows.zip`** from the
+   [latest release](https://github.com/kushmint/onn-4k-pro-2026-unlock-root-windows/releases/latest)
+   and extract the whole folder.
+2. On the onn, enable **Developer options**, turn on **network debugging**, and connect it to the
+   same network as your PC.
+3. Double-click **`run_onn2026.bat`**. No administrator rights are needed. The first run downloads the
+   Android build tools once (about 1 GB), then the guide starts.
+4. Follow the on-screen steps. The guide unlocks the onn, roots it with Magisk, verifies root and
+   turns off automatic system updates.
+
+The zip includes its own Python, `adb` and the image-build tools, so nothing is installed on your PC.
+
+### Modules and players are installed at the end
+
+Once root is verified, the guide offers two optional extras before it finishes:
+
+1. **FEL player apps.** Special builds of **VLC** and **Kodi** with Dolby Vision FEL playback
+   ([ONN4k-FEL-Players](https://github.com/kushmint/ONN4k-FEL-Players)). They are downloaded,
+   checked against a pinned hash and installed alongside any stock VLC/Kodi.
+2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
+   restarts to load them.
+   - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL))
+   - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
+     ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio))
+   - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule)).
+     It needs **Zygisk** turned on in Magisk's settings and the Dolby Vision FEL module installed.
+
+Both are optional. Press Enter to skip, and install them any time later with
+`run_onn2026.bat install-apps` and `run_onn2026.bat install-modules`. Modules only add files under
+`/data/adb/modules` and never touch firmware. If a module causes trouble, boot Magisk safe mode by
+holding the remote's Back button or a direction button during start-up.
+
+**Unlocking factory-resets the onn and could brick it.** Read the warnings below before you start.
+
+---
+
+## About the original tool
 
 **v1.0.0** — Full network-only unlock and root for both US (`jarvis2`) and Canada/ROW (`jarvis2_row`).
 
