@@ -55,7 +55,7 @@ holding the remote's Back button or a direction button during start-up.
 **US and Canadian 2026 onn 4K Pro — both fully supported.** Left: US model (JUSA serial). Right: Canadian/ROW model (JCA serial, bilingual packaging).
 
 A guided, network-only unlock and root installer for the **2026 onn 4K Pro
-(`jarvis2`)**. Run `python3 onn2026.py` and follow the instructions in the terminal.
+(`jarvis2`)**. Run `run_onn2026.bat` and follow the instructions in its window.
 The guide runs the commands and restarts, keeps track of the files, looks for the
 same onn after IP changes, verifies permanent root, and turns off automatic system updates.
 A USB data cable or USB drive is not required.
@@ -172,11 +172,7 @@ Inside the DSU on ROW hardware, the device reports a hybrid fingerprint
 
 The guide works exactly the same as for the US model — no flags or changes needed:
 
-```sh
-git clone https://github.com/kushmint/onn-4k-pro-2026-unlock-root.git
-cd onn-4k-pro-2026-unlock-root
-python3 onn2026.py
-```
+Run **`run_onn2026.bat`** from the zip.
 
 The guide detects `jarvis2_row` automatically and displays a note explaining
 that the US OTA is used as the firmware source (the init_boot image is fully
@@ -214,53 +210,24 @@ Canada/ROW support took real hardware, real time, and a lot of debugging.
 
 ## What you need
 
-- An x86-64 Linux computer with Python 3.10+ and at least **12 GiB free**.
+- A 64-bit Windows 10 or 11 PC with at least **12 GiB free** and an internet connection.
 - The supported onn firmware listed above, with at least **8 GiB free**.
 - The onn connected to a TV you can watch, its remote, and a steady power supply.
-- The computer and onn on the same trusted network.
-- Android platform-tools, Android NDK **28.2.13676358**, `erofs-utils`
-  with directory extraction and compressed tar input (**1.7.1** tested), and `secilc`.
+- The PC and onn on the same trusted network.
+- **`onn2026-windows.zip`** from the
+  [latest release](https://github.com/kushmint/onn-4k-pro-2026-unlock-root-windows/releases/latest).
 
-On Debian/Ubuntu, install the host packages with:
+That's all. You don't need to install Python, adb, the Android NDK or any other tools; the
+batch file includes or fetches them all. It downloads what it needs as it goes (the Android
+build tools once, then about 911 MB of matching firmware), and it checks the tools before
+anything on the onn is unlocked.
 
-```sh
-sudo apt-get install git python3 adb iproute2 erofs-utils secilc
-```
-
-On Arch Linux / CachyOS:
-
-```sh
-sudo pacman -S git python android-tools iproute2 erofs-utils
-yay -S secilc
-```
-
-Some distributions supply older `erofs-utils` packages. The guide tests a small
-build and extraction before unlocking. If that check fails, follow the
-[host-tool upgrade instructions](docs/HOST_TOOLS.md).
-
-Install Android NDK **r28c** (28.2.13676358). You can use Android SDK Manager, or
-download it directly:
-
-```sh
-curl -fLo /tmp/ndk28.zip https://dl.google.com/android/repository/android-ndk-r28c-linux.zip
-unzip -q /tmp/ndk28.zip -d ~/android-ndk
-```
-
-The guide looks in the usual SDK locations and asks for its folder if it cannot
-find it (`--ndk ~/android-ndk/android-ndk-r28c`). It checks the tools before
-unlocking. The first matching firmware download is about 911 MB.
+Using Linux instead? Follow the
+[Linux original](https://github.com/kushmint/onn-4k-pro-2026-unlock-root).
 
 ## Start the guided walkthrough
 
-Open a terminal on your Linux computer. Get the files and start the walkthrough:
-
-```sh
-git clone https://github.com/kushmint/onn-4k-pro-2026-unlock-root.git
-cd onn-4k-pro-2026-unlock-root
-python3 onn2026.py
-```
-
-**`python3 onn2026.py` starts the whole walkthrough, from unlocking through root.**
+Run **`run_onn2026.bat`** from the zip. **It starts the whole walkthrough, from unlocking through root.**
 
 Follow the script's on-screen instructions to complete each step.
 
@@ -272,12 +239,12 @@ before starting root verification. Select **Grant** for **Shell** when prompted.
 If you miss the prompt, Magisk can remember a denial. Open Magisk's **Superuser**
 screen and allow **Shell**, or remove only Shell's saved entry to request a fresh
 prompt. The guide waits for Enter before the first check and each permission
-retry. You can also type `q`, rerun `python3 onn2026.py`, and select the same onn
+retry. You can also type `q`, rerun `run_onn2026.bat`, and select the same onn
 to resume verification. An existing grant can pass without another TV prompt.
 
 ## Leaving and returning
 
-Type **q** at a prompt to leave. To return, run `python3 onn2026.py` again and
+Type **q** at a prompt to leave. To return, run `run_onn2026.bat` again and
 select the same onn. Its completed steps and file paths are remembered. During a
 critical device operation, Ctrl-C asks the guide to finish and save that step,
 then stop before the next one.
@@ -285,10 +252,10 @@ then stop before the next one.
 If a write or restart has an uncertain result, the guide stops. Restarting the
 guide **does not repeat that action**. Keep the onn in its current state and
 preserve the saved receipts for inspection. If a completed result was saved
-before the terminal closed, the guide can continue after that completed step.
+before the window closed, the guide can continue after that completed step.
 Ordinary connection failures and read-only checks can be checked again.
 
-Keep the repository's `work/` folder. It contains device identities, acceptance,
+Keep the `work\` folder next to `run_onn2026.bat`. It contains device identities, acceptance,
 progress, attempt records and backups. A completed guide reports its last saved
 successful result when reopened; that is not a fresh live device check.
 
@@ -298,8 +265,8 @@ If an upload or temporary-system installation was interrupted, the guide offers
 **Remove temporary system and start again**. You can also choose **R** when
 reopening unfinished setup, or request that option directly:
 
-```sh
-python3 onn2026.py guide --restart-dsu
+```bat
+run_onn2026.bat guide --restart-dsu
 ```
 
 Select the same onn and review the removal prompt. This requires the supported,
@@ -311,7 +278,7 @@ onn skips unlocking.
 
 Previous progress, logs, attempt records and backups stay in `work/`. Each restart
 uses new temporary-system attempt records; old receipts cannot authorize the new
-attempt. A fresh clone can remove device-side leftovers with this option, but
+attempt. A freshly extracted zip can remove device-side leftovers with this option, but
 cannot recover records that were deleted. Keep your original work folder.
 
 This option refuses an attempted permanent-root write, an existing permanent-root
@@ -361,44 +328,41 @@ advertisements for a changed wireless connection port and tries the prepared
 image's port 5555 at the saved IP. Paired devices are recognized when ADB lists
 their connection service name instead of an IP address. Pairing ports are excluded,
 and a discovered address must pass the same device checks. If multicast discovery
-is unavailable (including some WSL2 networks), enter the **IP:connection-port**
-shown on the TV. If pairing is needed, run `adb pair IP:PAIRING_PORT` in another
-terminal and enter the code shown on the TV, then use the separate connection port
+is unavailable, enter the **IP:connection-port**
+shown on the TV. If pairing is needed, open a Command Prompt in the zip's `bin\`
+folder, run `adb pair IP:PAIRING_PORT` and enter the code shown on the TV, then use the separate connection port
 in the guide. See [Android's wireless ADB instructions](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi).
 
 ## Preview and advanced use
 
 For a text overview without contacting any device:
 
-```sh
-python3 onn2026.py guide --preview
+```bat
+run_onn2026.bat guide --preview
 ```
 
 ### Common options
 
+Open a Command Prompt in the zip folder and add options after `run_onn2026.bat`.
+
 | Flag | Description |
 | --- | --- |
 | `--target IP:PORT` | Connect to a specific device address (default: auto-detect) |
-| `--adb /path/to/adb` | Custom ADB binary (default: `adb` from PATH) |
-| `--work /path/to/dir` | Working directory for progress, backups and receipts (default: `work/` in repo) |
-| `--ndk /path/to/ndk` | Android NDK folder (default: auto-detect or prompted) |
+| `--adb C:\path\to\adb.exe` | Custom ADB binary (default: the bundled `adb`) |
+| `--work C:\path\to\dir` | Working directory for progress, backups and receipts (default: `work\` in the zip folder) |
+| `--ndk C:\path\to\ndk` | Android NDK folder (default: the bundled one, downloaded on first run) |
 | `--reinstall` | Skip the existing-root check; use when re-running on an already-rooted device |
 | `--restart-dsu` | Remove leftover temporary Android/uploads and start the DSU process again |
 | `--preview` | Show a text overview of all steps without contacting any device |
 
 Example with all common options:
 
-```sh
-python3 onn2026.py \
-  --adb /usr/bin/adb \
-  --target 192.168.2.142:5555 \
-  --work ~/onn-root-work \
-  guide \
-  --ndk ~/android-ndk/android-ndk-r28c
+```bat
+run_onn2026.bat --target 192.168.2.142:5555 --work D:\onn-root-work guide
 ```
 
 The [advanced command reference](docs/MANUAL.md) retains the individual commands
-for inspection and reviewed manual work. Use `python3 onn2026.py --help` for
+for inspection and reviewed manual work. Use `run_onn2026.bat --help` for
 the full list. Do not mix manual mutations into an active guide.
 
 ## If the temporary-system build stops
@@ -409,8 +373,8 @@ stage and compression progress and has a **15-minute overall limit**. A tool
 failure stops it immediately. Reaching the limit or pressing Ctrl-C stops the
 build and its tools and preserves the logs.
 
-After a failed or cancelled build, run the same guide command from the same
-checkout and keep the existing `work/` folder. The guide retries the local build
+After a failed or cancelled build, run `run_onn2026.bat` again from the same
+folder and keep the existing `work\` folder. The guide retries the local build
 in a fresh session and reuses the completed unlock and on-device patch records.
 It will only stage a temporary system after the new build passes validation.
 
@@ -419,27 +383,26 @@ For a tool failure, the error gives its exit code and the combined
 `dsu-build/` directory contains the tool's detailed output. Existing timeout
 receipts from older versions remain available for diagnosis.
 
-If `fsck.erofs` reports that `--extract` does not allow an argument, its version
-cannot extract files into a directory. Upgrade the computer's EROFS tools using
-[these instructions](docs/HOST_TOOLS.md), then resume the guide.
+The zip's bundled EROFS tools are the tested versions. If a build tool is reported
+missing or fails its version check, extract a fresh copy of the zip and copy your
+`work\` folder across, then resume the guide.
 
 ## Collect a slot-A diagnostic report
 
 Run the separate read-only collector. It accepts **slot A or B**, including a
 locked 2026 `jarvis2` or `jarvis2_row`. The report distinguishes slots accepted
 by the installer from slots with hardware-verified unlock/root results.
-Only Python 3.10+ and Android platform-tools (`adb`) are needed; no root, NDK
-or firmware download is required.
+It uses the zip's bundled Python and `adb`; no root, NDK or firmware download is required.
 
-Enable debugging on the onn, then replace `ONN_IP` with its IP address:
+Enable debugging on the onn, open a Command Prompt in the zip folder, then replace
+`ONN_IP` with its IP address:
 
-```sh
-python3 tools/slot_report.py --target ONN_IP
+```bat
+python\python.exe app\tools\slot_report.py --adb bin\adb.exe --target ONN_IP
 ```
 
 The default ADB port is 5555; use `--target ONN_IP:PORT` if needed. Accept the
-debugging prompt on that onn and rerun if the collector reports unauthorized.
-Use `--adb /path/to/adb` for a custom executable. It connects only to the address
+debugging prompt on that onn and rerun if the collector reports unauthorized. It connects only to the address
 you specify and checks the same physical unit, firmware, slot and boot throughout
 collection. Optional `--expect-serial SERIAL` also checks the initial physical
 identity. Neither the address nor serial appears in the shareable report.
@@ -450,7 +413,7 @@ hashes when ordinary shell access and the expected partition length permit it.
 Permission denials and missing tools are recorded as unavailable information.
 An unreadable partition is not evidence that the slot is damaged or unsupported.
 
-Results are saved in a new ignored `work/slot-reports/` directory:
+Results are saved in a new `app\work\slot-reports\` folder inside the zip folder:
 
 - **`slot-report.txt` or `slot-report.json`:** review and attach one to the issue.
   These contain selected diagnostic facts, with address, serial and boot ID omitted.

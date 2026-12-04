@@ -9,6 +9,8 @@ set "PATH=%HERE%bin;%HERE%python;%PATH%"
 set "PY=%HERE%python\python.exe"
 set "APP=%HERE%app\onn2026.py"
 set "NDK=%HERE%ndk\android-ndk-r28c"
+rem Let every command (not only the no-argument guide) find the bundled NDK.
+set "ANDROID_NDK_HOME=%NDK%"
 
 rem The bundled erofs tools are Cygwin builds; write symlinks as stub files
 rem (no privilege needed). The app sets this too; kept here for direct use.
