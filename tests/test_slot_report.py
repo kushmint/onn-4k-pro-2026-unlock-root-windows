@@ -245,7 +245,7 @@ class SlotReportTests(unittest.TestCase):
             sr.hardware_serial('"')
         # Both US (JUSA) and Canada/ROW (JCA) serial prefixes are accepted
         self.assertEqual(sr.hardware_serial("JUSA1234567890"), "JUSA1234567890")
-        self.assertEqual(sr.hardware_serial("JCA2627000951"), "JCA2627000951")
+        self.assertEqual(sr.hardware_serial("JCA1234567890"), "JCA1234567890")
         with self.assertRaises(argparse.ArgumentTypeError):
             sr.hardware_serial("EUR1234567890")  # unknown prefix
         with self.assertRaises(argparse.ArgumentTypeError):

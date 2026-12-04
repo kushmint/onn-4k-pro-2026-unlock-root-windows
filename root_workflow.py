@@ -12,6 +12,7 @@ import subprocess
 import sys
 import urllib.request
 import uuid
+import zipfile
 
 import onn2026 as o
 import dsu_recovery
@@ -438,8 +439,10 @@ def install_root(device, args):
     remote = "/data/local/tmp/onn26-root-install-" + token
     device_attempt = "/metadata/onn26-root-install-" + token
     local_script = device.s.path / "flash-once.sh"
+    # LF only: runs under sh on the device; a Windows CRLF would corrupt the
+    # on-device flash script exactly as it did the Magisk patch wrapper.
     local_script.write_text(flash_script(device.binding, boot, remote, device_attempt,
-                                         patch["patched_image"]["sha256"], stock_sha256))
+                                         patch["patched_image"]["sha256"], stock_sha256), newline="\n")
     device.shell("mkdir-root-staging", "mkdir", "-m", "755", remote)
     for source, name in [(image, "patched-init_boot.img"), (Path(backup["file"]), "stock-init_boot.img"),
                          (local_script, "flash-once.sh")]:
@@ -565,6 +568,119 @@ def cleanup_root(device, args):
             "stock_backup_on_device": directory + "/boot.img.gz"}
 
 
+def install_modules(device, args):
+    """Install optional Magisk modules (e.g. audio, Dolby Vision) after root.
+
+    Runs only against the already-rooted, verified device: it uses Magisk's own
+    `su` (the Shell access granted during verify-root) and `magisk
+    --install-module`. It writes nothing to firmware partitions; a module only
+    lands under /data/adb/modules and takes effect on the next reboot, and a bad
+    module is disabled by booting Magisk safe mode. Modules come from --module
+    paths and/or any .zip in the bundle's modules/ folder.
+    """
+    device.identify(unlocked=True)
+    # Explicit --module paths select exactly those; otherwise default to every
+    # .zip in the bundle's modules/ folder. (An explicit list does not also pull
+    # in the whole folder, so callers can install a single module.)
+    explicit = list(args.module or [])
+    if explicit:
+        candidates = explicit
+    else:
+        folder = o.ROOT / "modules"
+        candidates = sorted(folder.glob("*.zip")) if folder.is_dir() else []
+    seen, modules = set(), []
+    for item in candidates:
+        path = Path(item).resolve()
+        if path not in seen:
+            seen.add(path)
+            modules.append(path)
+    o.require(modules, "No Magisk module .zip files found. Put them in the bundle's "
+                       "modules folder, or pass --module <path-to-module>.zip.")
+    for path in modules:
+        o.require(path.is_file() and zipfile.is_zipfile(path), "Not a .zip file: " + str(path))
+        with zipfile.ZipFile(path) as archive:
+            o.require("module.prop" in archive.namelist(),
+                      "Not a Magisk module (no module.prop): " + path.name)
+    receipts = "\nReceipts: " + str(device.s.path)
+    # Confirm Magisk Shell root works. On denial, surface the foolproof help.
+    probe = device.shell("module-root-check", "su", "-c", "id; magisk -V", check=False)
+    output = (probe.get("stdout") or "") + (probe.get("stderr") or "")
+    if "uid=0(root)" not in output:
+        raise RootAccessUnavailable("Magisk did not grant Shell root access, so modules cannot be "
+                                    "installed yet.\n\n" + ROOT_ACCESS_HELP + receipts)
+    installed = []
+    total = len(modules)
+    for index, path in enumerate(modules, 1):
+        print("[" + str(index) + "/" + str(total) + "] Uploading " + path.name + "...", flush=True)
+        remote = "/data/local/tmp/onn26-module-" + o.digest(path)[:16] + ".zip"
+        device.push_checked(path, remote)
+        print("[" + str(index) + "/" + str(total) + "] Installing " + path.name +
+              " with Magisk (this can take a minute)...", flush=True)
+        result = device.shell("install-module-" + re.sub(r"[^A-Za-z0-9_.-]", "_", path.stem),
+                              "su", "-c", "magisk --install-module " + shlex.quote(remote),
+                              timeout=180, check=False)
+        device.shell("remove-module-upload", "rm", "-f", remote, check=False)
+        o.require(result.get("returncode") == 0 and not result.get("timed_out"),
+                  "Magisk could not install module " + path.name +
+                  ". Inspect the saved command output." + receipts)
+        print("[" + str(index) + "/" + str(total) + "] Done: " + path.name, flush=True)
+        installed.append({"file": path.name, "sha256": o.digest(path)})
+    report = {"at": o.now(), "binding": device.binding, "firmware_written": False,
+              "modules_installed": installed, "count": len(installed), "reboot_required": True,
+              "next": "Reboot the onn once so the new modules load. If it does not boot normally, "
+                      "hold the remote's direction/Back button during boot to enter Magisk safe mode, "
+                      "which disables all modules so you can remove the bad one."}
+    o.save(device.s.path / "modules-install.json", report)
+    if getattr(args, "reboot", False):
+        device.shell("reboot-after-modules", "su", "-c", "svc power reboot", check=False, timeout=20)
+        report["reboot_requested"] = True
+    return report
+
+
+def install_apps(device, args):
+    """Install optional FEL player apps (VLC/Kodi) by sideloading their APKs.
+
+    The APKs are special FEL builds (distinct package names, so they do not clash
+    with any stock VLC/Kodi). They are downloaded at runtime from the pinned
+    GitHub release and verified by SHA-256, then installed with `adb install -r`.
+    This writes nothing to firmware; the apps install like any ordinary app and
+    need no reboot. They do Dolby Vision FEL only while the onn-dvfel Magisk
+    module is active (install that separately with install-modules).
+    """
+    device.identify(unlocked=True)
+    players = o.PROFILE.get("fel_players") or []
+    o.require(players, "No FEL player apps are defined in this build.")
+    wanted = list(args.app or [])
+    if wanted:
+        selected = [p for p in players if p["name"] in wanted or p.get("package") in wanted]
+        o.require(len(selected) == len(set(wanted)),
+                  "Unknown FEL player app requested; choose from: " + ", ".join(p["name"] for p in players))
+    else:
+        selected = players
+    cache = o.ROOT / "cache" / "fel-players"
+    receipts = "\nReceipts: " + str(device.s.path)
+    installed, total = [], len(selected)
+    for index, player in enumerate(selected, 1):
+        print("[" + str(index) + "/" + str(total) + "] Downloading " + player["name"] +
+              " (about " + str(player.get("size", 0) // (1024 * 1024)) + " MB)...", flush=True)
+        apk = o.download(player["url"], cache / player["name"], player["sha256"], player.get("size"))
+        print("[" + str(index) + "/" + str(total) + "] Installing " + player["name"] +
+              " on the onn...", flush=True)
+        result = device.call("install-app-" + re.sub(r"[^A-Za-z0-9_.-]", "_", Path(player["name"]).stem),
+                             "install", "-r", str(apk), timeout=300, check=False)
+        output = (result.get("stdout") or "") + (result.get("stderr") or "")
+        o.require(result.get("returncode") == 0 and not result.get("timed_out") and "Success" in output,
+                  "Could not install " + player["name"] + " on the onn. Inspect the saved command output." + receipts)
+        print("[" + str(index) + "/" + str(total) + "] Done: " + player["name"], flush=True)
+        installed.append({"file": player["name"], "package": player.get("package"), "sha256": player["sha256"]})
+    report = {"at": o.now(), "binding": device.binding, "firmware_written": False,
+              "apps_installed": installed, "count": len(installed),
+              "next": "The FEL players appear in your apps. Dolby Vision FEL works only while the "
+                      "onn-dvfel Magisk module is installed and active."}
+    o.save(device.s.path / "apps-install.json", report)
+    return report
+
+
 def add_parsers(sub):
     build = sub.add_parser("build-dsu", help="Build device-bound stock/root DSU inputs offline; no firmware write")
     build.add_argument("--ndk", type=Path, required=True)
@@ -592,6 +708,16 @@ def add_parsers(sub):
     verify.add_argument("--patch-result", type=Path, required=True)
     cleanup = sub.add_parser("cleanup-root", help="After root verification, save stock backup and remove this workflow's DSU")
     cleanup.add_argument("--install-result", type=Path, required=True)
+    modules = sub.add_parser("install-modules",
+                             help="Optional: install Magisk modules (e.g. audio, Dolby Vision) after root")
+    modules.add_argument("--module", type=Path, action="append",
+                         help="A Magisk module .zip; repeatable. Defaults to every .zip in the bundle's modules folder")
+    modules.add_argument("--reboot", action="store_true", help="Reboot the onn after installing so the modules load")
+    apps = sub.add_parser("install-apps",
+                          help="Optional: install FEL player apps (VLC/Kodi) by sideloading their APKs")
+    apps.add_argument("--app", action="append",
+                      help="A FEL player APK file name (e.g. VLC-onn.apk) or package; repeatable. "
+                           "Defaults to every FEL player in this build")
     sub.add_parser("disable-updates", help="Persist Android's automatic system-update preference as disabled")
     sub.add_parser("updates-status", help="Read the automatic system-update preference")
     sub.add_parser("enable-updates", help="Explicitly re-enable automatic system-update scheduling")
@@ -602,6 +728,7 @@ def run(device, args):
     handlers = {"build-dsu": build_dsu, "stage-dsu": stage_dsu, "dsu-status": dsu_status,
                 "boot-dsu": boot_dsu, "confirm-stock-return": stock_return, "install-root": install_root,
                 "verify-root": verify_root, "cleanup-root": cleanup_root,
+                "install-modules": install_modules, "install-apps": install_apps,
                 "disable-updates": automatic_updates, "updates-status": automatic_updates,
                 "enable-updates": automatic_updates}
     return handlers[args.command](device, args)

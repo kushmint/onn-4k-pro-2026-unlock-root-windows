@@ -23,3 +23,14 @@ onn26_binding.h
 
 # Windows bundle build output
 dist/
+
+# Android NDK (fetched on first run by windows/fetch_ndk.py)
+ndk/
+
+# Ship the bundled Magisk modules despite the *.zip rule above
+!modules/*.zip
+
+# Local assistant/handoff notes
+CLAUDE.md
+.claude/
+START-HERE-WINDOWS.txt

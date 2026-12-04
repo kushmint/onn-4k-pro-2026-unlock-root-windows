@@ -41,7 +41,11 @@ APP_INCLUDE = [
     "onn2026.py", "guide.py", "guide_core.py", "connection.py", "connection_identity.py",
     "console_ui.py", "host_build.py", "root_workflow.py", "dsu_recovery.py",
     "profile.json", "NATIVE_SHA256.json", "THIRD_PARTY.md", "README.md",
-    "tools", "native", "bin", "docs",
+    "tools", "native", "bin", "docs", "modules",
+    # Shipped so verify_files() can hash every manifest entry (the integrity
+    # check covers the whole reviewed tree). They are hashed, never imported at
+    # runtime, so their POSIX-only top-level imports don't matter on Windows.
+    "tests",
 ]
 # Required Windows binaries that --bin-dir must supply (plus any DLLs beside them).
 REQUIRED_BINS = ["adb.exe", "mkfs.erofs.exe", "fsck.erofs.exe", "secilc.exe"]

@@ -87,9 +87,23 @@ def compress(source, dest):
     progress(label + ": complete")
 
 
+def resolve_tool(name):
+    """Absolute path to a host tool. On Windows, 'fsck.erofs' has a dotted
+    non-PATHEXT extension, so CreateProcess will not auto-append '.exe'; resolve
+    it (and '.exe') via PATH so subprocess can launch it by absolute path."""
+    found = shutil.which(name)
+    if not found and os.name == "nt" and not name.lower().endswith(".exe"):
+        found = shutil.which(name + ".exe")
+    o.require(found, "Required build tool not found on PATH: " + name)
+    return found
+
+
 def build(args):
     o.require(__debug__, "Python optimization disables parser assertions; omit -O")
     progress("Checking the computer's EROFS tools...")
+    args.mkfs_erofs = resolve_tool(args.mkfs_erofs)
+    args.fsck_erofs = resolve_tool(args.fsck_erofs)
+    args.secilc = resolve_tool(args.secilc)
     check_erofs_tools(args.mkfs_erofs, args.fsck_erofs)
     o.require(re.fullmatch(r"(?:JUSA|JCA)[A-Za-z0-9]+", args.serial), "Invalid hardware serial")
     slot = o.slot_profile({"ro.boot.slot_suffix": args.slot})
@@ -188,7 +202,7 @@ def build(args):
                 item.type = tarfile.DIRTYPE
                 archive.addfile(item)
             elif stat.S_ISLNK(row["mode"]):
-                item.type, item.linkname = tarfile.SYMTYPE, os.readlink(path)
+                item.type, item.linkname = tarfile.SYMTYPE, o.read_link(path)
                 archive.addfile(item)
             elif stat.S_ISREG(row["mode"]):
                 item.size = path.stat().st_size
@@ -214,7 +228,7 @@ def build(args):
             o.require(o.digest(out / "verify-tree" / name) == o.digest(reference / name),
                       "Round-trip file bytes changed: " + name)
         elif stat.S_ISLNK(expected["mode"]):
-            o.require(os.readlink(out / "verify-tree" / name) == os.readlink(reference / name),
+            o.require(o.read_link(out / "verify-tree" / name) == o.read_link(reference / name),
                       "Round-trip symlink changed: " + name)
     with erofs.open("rb") as stream:
         stream.seek(1104)

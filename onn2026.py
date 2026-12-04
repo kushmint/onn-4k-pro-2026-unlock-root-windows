@@ -21,6 +21,16 @@ from guide_core import Stop, require, now
 
 if sys.platform == "win32":
     import msvcrt
+    # The bundled erofs-utils are Cygwin builds. Make the Cygwin runtime write
+    # symlinks as "!<symlink>" stub files (winsymlinks:sys) rather than native
+    # NTFS symlinks. This needs no privilege and, crucially, avoids a
+    # deterministic erofs-utils bug where `fsck.erofs --extract` fails to create
+    # native symlinks for many ordinary names (so native mode is unusable for
+    # the thousands of symlinks in a real system image). read_link() below
+    # understands these stubs so the builder behaves exactly as on POSIX.
+    _cygwin = os.environ.get("CYGWIN", "")
+    if "winsymlinks" not in _cygwin:
+        os.environ["CYGWIN"] = (_cygwin + " winsymlinks:sys").strip()
 else:
     import fcntl
 
@@ -46,7 +56,7 @@ IDENTITY = FIELDS
 UNLOCKED = {"ro.boot.flash.locked": "0", "ro.boot.vbmeta.device_state": "unlocked",
             "ro.boot.verifiedbootstate": "orange"}
 MODIFYING_COMMANDS = {"fetch-inputs", "unlock", "prepare-root", "build-dsu", "stage-dsu", "boot-dsu",
-                      "install-root", "cleanup-root", "disable-updates", "enable-updates"}
+                      "install-root", "cleanup-root", "install-modules", "install-apps", "disable-updates", "enable-updates"}
 
 # The NDK ships a host-specific prebuilt toolchain. Pick the right one for this OS.
 NDK_PREBUILT = {"win32": "windows-x86_64", "darwin": "darwin-x86_64"}.get(sys.platform, "linux-x86_64")
@@ -108,11 +118,60 @@ def save(path, value, exclusive=False):
         stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
-    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(parent)
-    finally:
-        os.close(parent)
+    # Durability: fsync the containing directory so the new file's rename/create
+    # is persisted. POSIX-only; Windows has no O_DIRECTORY and does not permit
+    # fsync on a directory handle, and the file's own fsync above already
+    # flushed its contents.
+    if sys.platform != "win32":
+        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent)
+        finally:
+            os.close(parent)
+
+
+# Cygwin winsymlinks:sys writes a symlink as a SYSTEM-attribute file beginning
+# with this magic, then the target as UTF-16LE (optionally BOM-prefixed), NUL
+# terminated. The bundled Windows erofs-utils emit these; POSIX is unaffected.
+_CYGWIN_SYMLINK_MAGIC = b"!<symlink>"
+
+
+def _cygwin_symlink_target(data):
+    """Parse a Cygwin winsymlinks:sys stub's bytes into its target, or None."""
+    if not data.startswith(_CYGWIN_SYMLINK_MAGIC):
+        return None
+    body = data[len(_CYGWIN_SYMLINK_MAGIC):]
+    if body[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        body = body[2:]
+    return body.decode("utf-16-le", "surrogatepass").rstrip("\x00")
+
+
+def read_link(path):
+    """os.readlink, also reading Cygwin winsymlinks:sys stub files on Windows.
+
+    Called only on entries the authoritative EROFS metadata marks as symlinks,
+    so a regular file is never misread. On POSIX this is just os.readlink.
+    """
+    path = Path(path)
+    if sys.platform == "win32" and not path.is_symlink():
+        target = _cygwin_symlink_target(path.read_bytes())
+        if target is not None:
+            return target
+    return os.readlink(path)
+
+
+def is_link(path):
+    """True for a real symlink or a Cygwin winsymlinks:sys stub (Windows)."""
+    path = Path(path)
+    if path.is_symlink():
+        return True
+    if sys.platform == "win32" and path.is_file():
+        try:
+            with path.open("rb") as handle:
+                return handle.read(len(_CYGWIN_SYMLINK_MAGIC)) == _CYGWIN_SYMLINK_MAGIC
+        except OSError:
+            return False
+    return False
 
 
 def parse_props(text):
@@ -205,6 +264,77 @@ def verify_files():
     entries = json.loads((ROOT / "NATIVE_SHA256.json").read_text())
     for relative, expected in entries.items():
         require(digest(ROOT / relative) == expected, "Packaged input changed: " + relative)
+
+
+# A complete, minimal MLS CIL policy. secilc compiles this to a tiny binary
+# policy; it exercises the same code path build-dsu uses, with no device data.
+_SECILC_PROBE_CIL = """\
+(class CLASS (PERM))
+(classorder (CLASS))
+(sid SID)
+(sidorder (SID))
+(user USER)
+(role ROLE)
+(type TYPE)
+(category CAT)
+(categoryorder (CAT))
+(sensitivity SENS)
+(sensitivityorder (SENS))
+(sensitivitycategory SENS (CAT))
+(allow TYPE self (CLASS (PERM)))
+(roletype ROLE TYPE)
+(userrole USER ROLE)
+(userlevel USER (SENS))
+(userrange USER ((SENS)(SENS (CAT))))
+(sidcontext SID (USER ROLE TYPE ((SENS)(SENS))))
+(handleunknown allow)
+"""
+
+
+def check_secilc(secilc):
+    """Compile a tiny CIL policy with the exact build-dsu flags; verify the output.
+
+    No device access. Proves the SELinux CIL compiler produces a version-30
+    binary policy (the format that build-dsu flashes), so an unproven Windows
+    build is caught before any hardware is touched.
+    """
+    import tempfile
+    path = shutil.which(secilc)
+    require(path, "SELinux CIL compiler is missing or not executable: " + str(secilc))
+    with tempfile.TemporaryDirectory(prefix="onn26-secilc-check-") as directory:
+        root = Path(directory)
+        cil, out, contexts = root / "probe.cil", root / "policy.bin", root / "file_contexts"
+        cil.write_text(_SECILC_PROBE_CIL)
+        try:
+            completed = subprocess.run([path, "-m", "-M", "true", "-G", "-N", "-c", "30",
+                                        "-o", str(out), "-f", str(contexts), str(cil)],
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                       text=True, errors="replace", timeout=30)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise Stop("secilc could not run: " + str(error)) from error
+        require(completed.returncode == 0,
+                "secilc failed to compile the probe policy (exit %d):\n%s"
+                % (completed.returncode, (completed.stdout or "").strip()[-2048:]))
+        data = out.read_bytes() if out.exists() else b""
+        require(data[:4] == b"\x8c\xff\x7c\xf9",
+                "secilc output is not an SELinux binary policy (bad magic)")
+        version = int.from_bytes(data[16:20], "little")
+        require(version == 30, "secilc produced policy version %d, expected 30" % version)
+    return version
+
+
+def check_tools(mkfs_erofs, fsck_erofs, secilc):
+    """Validate the host image-build tools without a device (brick-safety gate).
+
+    Runs the real EROFS build/extract probe (including a symlink) and a secilc
+    policy-compile probe. On Windows, symlink extraction needs the elevated
+    launcher; run this from run_onn2026.bat so it has the privilege it needs.
+    """
+    from tools.erofs_tools import check_erofs_tools
+    check_erofs_tools(mkfs_erofs, fsck_erofs)
+    version = check_secilc(secilc)
+    return {"erofs_tools_verified": True, "secilc_verified": True,
+            "secilc_policy_version": version, "host_tools_verified": True}
 
 
 class Session:
@@ -439,9 +569,8 @@ ROW_OTA_NOTE = (
     "Note: your onn is the Canada/ROW variant (jarvis2_row). "
     "The US firmware OTA is used here because both models share the same "
     "S905X5M hardware and GKI ramdisk — the init_boot image is fully compatible. "
-    "The DSU system image from the US OTA should also boot on ROW hardware, "
-    "but this has not yet been hardware-verified on a ROW unit. "
-    "If the DSU boot step fails, use the fastboot alternative: "
+    "The DSU system image from the US OTA has been confirmed to boot on ROW hardware. "
+    "If the DSU boot step ever fails, use the fastboot alternative (also confirmed to work): "
     "adb reboot fastboot, then fastboot flash init_boot_a <magisk-patched-init_boot.img>."
 )
 
@@ -532,7 +661,9 @@ export SOURCEDMODE=true KEEPVERITY=true KEEPFORCEENCRYPT=true
 export PATCHVBMETAFLAG=false RECOVERYMODE=false LEGACYSAR=false
 . ./boot_patch.sh ./stock-init_boot.img
 '''
-    (tools / "patch.sh").write_text(script)
+    # LF only: this runs under busybox sh on the device. Default write_text on
+    # Windows would emit CRLF, and the stray \r breaks `. ./util_functions.sh`.
+    (tools / "patch.sh").write_text(script, newline="\n")
     receipt = {"at": now(), "binding": device.binding, "android_id": android_id,
                "boot_id": boot, "remote": remote, "stock_image": original,
                "magisk_apk_sha256": PROFILE["magisk_apk_sha256"],
@@ -592,6 +723,11 @@ def parser():
     p.add_argument("--work", type=Path, default=ROOT / "work")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("verify-files", help="Verify packaged native inputs; no device access")
+    ct = sub.add_parser("check-tools", help="Validate the host EROFS and secilc build tools; no device access")
+    ct.add_argument("--mkfs-erofs", default="mkfs.erofs")
+    ct.add_argument("--fsck-erofs", default="fsck.erofs")
+    ct.add_argument("--secilc", default="secilc")
+    ct.add_argument("--result", type=Path, help="Also write the result JSON to this path")
     status_parser = sub.add_parser("status", help="Identity, boot properties and trusted lock-state read only")
     status_parser.add_argument("--name", help="Optional local name, such as Living room, for this saved onn")
     sub.add_parser("devices", help="List saved onn names, serials and connection files; no device access")
@@ -627,6 +763,10 @@ def main(argv=None):
             if args.command == "verify-files":
                 verify_files()
                 result = {"packaged_inputs_verified": True}
+            elif args.command == "check-tools":
+                result = check_tools(args.mkfs_erofs, args.fsck_erofs, args.secilc)
+                if args.result:
+                    save(args.result, result)
             elif args.command == "fetch-inputs":
                 result = fetch_inputs(session)
             elif args.command == "devices":

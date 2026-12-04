@@ -42,11 +42,14 @@ def replace_record(path, record):
     try:
         o.save(temporary, record, exclusive=True)
         os.replace(temporary, path)
-        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(parent)
-        finally:
-            os.close(parent)
+        # Directory fsync persists the rename. POSIX-only: Windows has no
+        # O_DIRECTORY and disallows fsync on a directory handle.
+        if sys.platform != "win32":
+            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(parent)
+            finally:
+                os.close(parent)
     finally:
         if temporary.exists():
             temporary.unlink()
@@ -59,11 +62,13 @@ def create_record(path, record):
     try:
         o.save(temporary, record, exclusive=True)
         os.link(temporary, path)  # Atomic publication; an existing receipt is never replaced.
-        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(parent)
-        finally:
-            os.close(parent)
+        # Directory fsync persists the hard-link publication. POSIX-only, as above.
+        if sys.platform != "win32":
+            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(parent)
+            finally:
+                os.close(parent)
     finally:
         if temporary.exists():
             temporary.unlink()

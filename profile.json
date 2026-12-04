@@ -57,5 +57,23 @@
     "sha256": "1f1fddd2764eba76dc659415406062251edcf2eb6b4e83b0f01d0224cd631281"
   },
   "ndk_version": "28.2.13676358",
-  "dsu_stock_init_sha256": "2ca1dfe68078a6b8801f3733824117acbce6b823a1dea42aa54e434d1784539e"
+  "dsu_stock_init_sha256": "2ca1dfe68078a6b8801f3733824117acbce6b823a1dea42aa54e434d1784539e",
+  "fel_players": [
+    {
+      "name": "VLC-onn.apk",
+      "label": "VLC (FEL)",
+      "package": "org.videolan.vlc.fel",
+      "url": "https://github.com/kushmint/ONN4k-FEL-Players/releases/download/v2026.11.26/VLC-onn.apk",
+      "sha256": "4ea62e1ef14953d5b4886a37c5b1a9375f9774423cc41467096d683d32c36e1f",
+      "size": 65030216
+    },
+    {
+      "name": "Kodi-onn.apk",
+      "label": "Kodi (FEL)",
+      "package": "org.xbmc.kodi.fel",
+      "url": "https://github.com/kushmint/ONN4k-FEL-Players/releases/download/v2026.11.26/Kodi-onn.apk",
+      "sha256": "ec95b706e6ba952478eb3ab0ee81c79f09aecc2917aa5028ae1402bc1979de64",
+      "size": 77767699
+    }
+  ]
 }

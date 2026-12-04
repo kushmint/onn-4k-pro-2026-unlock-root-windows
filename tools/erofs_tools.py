@@ -56,6 +56,6 @@ def check_erofs_tools(mkfs_erofs, fsck_erofs):
         run_probe([resolved[1], "--extract=" + str(extracted), "--no-preserve", image],
                   "extract files into a directory")
         file, link = extracted / "probe.txt", extracted / "probe-link"
-        o.require(file.is_file() and not file.is_symlink() and file.read_bytes() == payload and
-                  link.is_symlink() and os.readlink(link) == "probe.txt",
+        o.require(file.is_file() and not o.is_link(file) and file.read_bytes() == payload and
+                  o.is_link(link) and o.read_link(link) == "probe.txt",
                   "EROFS tools exited successfully but did not extract the expected files.\n" + HELP)

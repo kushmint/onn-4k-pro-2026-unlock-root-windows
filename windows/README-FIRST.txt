@@ -17,13 +17,18 @@ HOW TO RUN
      files out of it).
   2. On the onn: enable Developer options, turn on "USB/Network debugging",
      and connect it to the same network as this PC (Ethernet or Wi-Fi).
-  3. Double-click  run_onn2026.bat
+  3. Double-click  run_onn2026.bat  (no administrator rights needed).
   4. The first run downloads the Android build tools once (about 1 GB). After
      that it starts the guide. Follow the on-screen steps.
 
 CONTROLS
   At the Accept / Decline prompts use the Left/Right arrow keys or Tab to choose,
   then press Enter. Decline is selected first. Press q or Esc to leave a step.
+
+OPTIONAL - CHECK THE BUILD TOOLS FIRST
+  To confirm the image-build tools work on your PC before touching the onn, open
+  a Command Prompt in this folder and run:  run_onn2026.bat check-tools
+  It should print "host_tools_verified": true. No device or download needed.
 
 IF WINDOWS SMARTSCREEN WARNS
   The launcher is an ordinary .bat script. Click "More info" then "Run anyway",

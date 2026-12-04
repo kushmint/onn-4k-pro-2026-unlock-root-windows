@@ -17,8 +17,8 @@ import dsu_recovery
 import onn2026 as o
 import root_workflow as flow
 from tools.erofs_tools import check_erofs_tools
-from guide_core import (Guide as CoreGuide, Paused, UI, TemporarySystemPresent, accepted, initial_state,
-                        validate_state, working, PREVIEW, RISK_TEXT, RISK_VERSION,
+from guide_core import (Guide as CoreGuide, Paused, UI, TemporarySystemPresent, RootAccessUnavailable, accepted,
+                        initial_state, validate_state, working, PREVIEW, RISK_TEXT, RISK_VERSION,
                         show_debugging_setup, ask_device_name, confirm_device, show_stopped)
 
 
@@ -249,6 +249,123 @@ def select_connection(args, ui):
     return Path(connection.remember(device, name))
 
 
+def offer_modules(backend, ui, record):
+    """After a completed root, optionally install the bundled Magisk modules.
+
+    Shown whenever the walkthrough reaches its finished state, so re-running the
+    guide on an already-rooted onn offers this again. It is optional and never
+    touches firmware: a module only adds files under /data/adb/modules and can be
+    disabled from Magisk safe mode. Declining leaves the verified root untouched.
+    """
+    folder = o.ROOT / "modules"
+    zips = sorted(p for p in folder.glob("*.zip")) if folder.is_dir() else []
+    if not zips:
+        return
+    while True:
+        listing = "\n".join("  " + str(i) + ". " + z.name for i, z in enumerate(zips, 1))
+        ui.page("Install your modules (optional)",
+                "Your onn is rooted. Choose which Magisk modules to install now:\n"
+                + listing +
+                "\n\nInstall all, or just the ones you want (for example only audio, or only Dolby Vision).\n"
+                "These only add files under /data/adb/modules; they do not touch firmware. A bad module\n"
+                "can be disabled by booting Magisk safe mode (hold the remote's Back or a direction button\n"
+                "during start-up). You can also install any time later with:  run_onn2026.bat install-modules")
+        answer = ui.ask("Enter the number(s) to install (e.g. 1  or  1 2), A for all, or just Enter to skip: ").strip().lower()
+        if answer == "":
+            ui.say("Skipped. Install any later with:  run_onn2026.bat install-modules "
+                   "(add --module <file>.zip for just one).")
+            return
+        if answer in ("a", "all"):
+            selected = list(zips)
+            break
+        try:
+            picks = sorted({int(token) for token in re.split(r"[\s,]+", answer) if token})
+        except ValueError:
+            ui.say("Please enter numbers like 1 or 1 2, A for all, or Enter to skip.")
+            continue
+        if not picks or picks[0] < 1 or picks[-1] > len(zips):
+            ui.say("Those numbers are out of range for the list above. Try again.")
+            continue
+        selected = [zips[i - 1] for i in picks]
+        break
+    context = backend.prepare("modules")
+    ui.page("Installing your modules",
+            "Installing the selected module(s) now - do NOT close this window.\n"
+            "Each module is uploaded and installed with Magisk; this can take up to a minute per\n"
+            "module, and the onn restarts automatically once they are all installed.\n"
+            "Progress appears below:\n")
+    try:
+        with working(ui):
+            report = flow.install_modules(context.device, SimpleNamespace(module=selected, reboot=True))
+    except RootAccessUnavailable as error:
+        ui.page("Grant Shell access, then install modules", str(error) +
+                "\n\nAfter granting it, run:  run_onn2026.bat install-modules")
+        return
+    ui.page("Modules installed",
+            "Installed " + str(report["count"]) + " module(s):\n"
+            + "\n".join("  - " + item["file"] for item in report["modules_installed"]) +
+            "\n\nThe onn is restarting to load them. If it does not start normally, hold the remote's\n"
+            "Back or a direction button during start-up to enter Magisk safe mode, which disables all\n"
+            "modules so a bad one can be removed.")
+
+
+def offer_apps(backend, ui):
+    """After a completed root, optionally sideload the FEL player apps.
+
+    Runs before offer_modules (which reboots), so the device is still up. The
+    APKs are downloaded at runtime from the pinned release and verified; they
+    install like ordinary apps and need no reboot. Declining changes nothing.
+    """
+    players = o.PROFILE.get("fel_players") or []
+    if not players:
+        return
+    while True:
+        listing = "\n".join("  " + str(i) + ". " + p["name"] + "  (" + p.get("label", p["name"]) + ")"
+                            for i, p in enumerate(players, 1))
+        ui.page("Install FEL player apps (optional)",
+                "Optional FEL video players, installed as apps (downloaded from the pinned release and\n"
+                "verified by hash). They are separate FEL builds and sit alongside any stock VLC/Kodi.\n"
+                "Choose which to install now:\n"
+                + listing +
+                "\n\nInstalling needs internet (about 60-75 MB each). For Dolby Vision FEL these players also\n"
+                "need the onn-dvfel Magisk module active (offered on the next screen). You can install\n"
+                "these apps any time later with:  run_onn2026.bat install-apps")
+        answer = ui.ask("Enter the number(s) to install (e.g. 1  or  1 2), A for all, or just Enter to skip: ").strip().lower()
+        if answer == "":
+            ui.say("Skipped. Install them any time later with:  run_onn2026.bat install-apps")
+            return
+        if answer in ("a", "all"):
+            selected = [p["name"] for p in players]
+            break
+        try:
+            picks = sorted({int(token) for token in re.split(r"[\s,]+", answer) if token})
+        except ValueError:
+            ui.say("Please enter numbers like 1 or 1 2, A for all, or Enter to skip.")
+            continue
+        if not picks or picks[0] < 1 or picks[-1] > len(players):
+            ui.say("Those numbers are out of range for the list above. Try again.")
+            continue
+        selected = [players[i - 1]["name"] for i in picks]
+        break
+    context = backend.prepare("apps")
+    ui.page("Installing FEL player apps",
+            "Downloading and installing the selected app(s) now - do NOT close this window.\n"
+            "Each is fetched (about 60-75 MB) then installed; this can take a minute per app.\n"
+            "Progress appears below:\n")
+    try:
+        with working(ui):
+            report = flow.install_apps(context.device, SimpleNamespace(app=selected))
+    except (o.Stop, OSError, ValueError, subprocess.SubprocessError) as error:
+        ui.page("FEL player install did not finish", str(error) +
+                "\n\nYour root is unaffected. You can try again later with:  run_onn2026.bat install-apps")
+        return
+    ui.page("FEL player apps installed",
+            "Installed " + str(report["count"]) + " app(s):\n"
+            + "\n".join("  - " + item["file"] for item in report["apps_installed"]) +
+            "\n\nThey appear in your apps as the FEL builds of VLC/Kodi. Dolby Vision FEL works only\n"
+            "while the onn-dvfel Magisk module is installed and active.")
+
+
 def start(args, ui=None):
     ui = ui or UI()
     if args.preview:
@@ -297,6 +414,8 @@ def start(args, ui=None):
                 guide.persist()
                 try:
                     guide.run()
+                    offer_apps(backend, ui)
+                    offer_modules(backend, ui, record)
                     return 0
                 except TemporarySystemPresent as error:
                     ui.say(str(error))

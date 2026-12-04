@@ -56,9 +56,20 @@ MAGISK_OPEN = (
 )
 ROOT_ACCESS_HELP = (
     MAGISK_OPEN + "\n\n"
-    "If a previous root prompt expired or no prompt appears, open Magisk's Superuser screen.\n"
-    "Find Shell and allow its root access. To get a fresh prompt instead, remove only Shell's saved entry.\n"
-    "If Shell is already allowed, verification can succeed without another prompt."
+    "Grant Shell (ADB) root access in Magisk. Do these in order:\n"
+    "1. In Magisk, open Settings (the gear, top-right) and set 'Superuser access'\n"
+    "   to 'Apps and ADB'. If it is 'Apps only' or 'Disabled', this computer's\n"
+    "   request is refused silently with NO prompt - this is the #1 reason people\n"
+    "   get stuck here.\n"
+    "2. Keep the TV remote in hand, then press Enter to retry. A 'Superuser Request'\n"
+    "   for 'Shell' should pop up on the TV - choose Grant/Allow. It disappears after\n"
+    "   a few seconds, so be ready.\n"
+    "3. If still no prompt, or you tapped Deny earlier, open Magisk's Superuser tab\n"
+    "   (the shield icon at the bottom):\n"
+    "   - If 'Shell' is listed, turn its switch ON (green = allowed), then retry.\n"
+    "   - To force a brand-new prompt, swipe the 'Shell' row away to delete it, then\n"
+    "     retry so the request comes again.\n"
+    "If Shell is already allowed, the check can pass without any new prompt."
 )
 PHASES = (
     "consent", "host", "baseline", "unlock", "unlock_reboot", "unlock_return", "debugging_after_unlock", "unlocked_check", "fetch", "patch", "build",
@@ -85,7 +96,7 @@ PAGE_TITLES = {
     "updates_check": "Check the update setting", "complete": "Setup complete",
 }
 # Only checks and host-only preparation can be repeated after an interruption.
-REPEATABLE = {"host", "baseline", "unlocked_check", "fetch", "build", "stock_wait", "root_wait",
+REPEATABLE = {"host", "baseline", "unlocked_check", "fetch", "patch", "build", "stock_wait", "root_wait",
               "stock_return", "root_ready", "normal_check", "verify", "updates_check"}
 PREVIEW = """2026 onn unlock and root guide
 
@@ -384,7 +395,11 @@ class Guide:
                            else "The automatic restart was requested once. Watch the TV for Android Recovery.")
                 self.ui.wait(restart + "\n"
                              "Complete the factory reset in Android Recovery on the TV.\n"
-                             "Select the factory reset option and confirm the data wipe using recovery's on-screen controls.\n"
+                             "In recovery the TV remote usually does NOT work. Use the small physical button on TOP of the onn box:\n"
+                             "  - Tap it once (a short press) to move the highlight DOWN to 'Factory data reset'.\n"
+                             "  - Press and HOLD the button to select 'Factory data reset'.\n"
+                             "  - On the confirmation screen, tap once to move to 'Factory data reset' again, then press and HOLD to select it.\n"
+                             "  (If your remote does work in recovery, just select 'Factory data reset' and confirm the data wipe.)\n"
                              "After the reset, reboot into Android if prompted. If the reset has already finished, continue with setup.\n"
                              "Finish the fresh Android setup and connect Ethernet or Wi-Fi.\n"
                              "The next screen will help you turn debugging back on.")
@@ -452,9 +467,14 @@ class Guide:
                 self.act("root_stage", stage=results["stock_stage"]["stage"], observed_setup=True, power_cycled_back=True)
             elif phase == "root_setup":
                 self.ui.wait("This SECOND temporary boot is the root installation system. Stay in it; leave the power on.\n"
-                             "Pair the remote if needed and connect Ethernet or Wi-Fi.\n"
-                             "Debugging access for this computer is already prepared in this temporary image.\n"
-                             "Continue here once the network is connected, before opening debugging settings or signing in to Google.\n"
+                             "On the TV, do ONLY these steps, in order:\n"
+                             "  1. Pair the remote when it asks.\n"
+                             "  2. Choose 'Set up manually' (manual remote/TV setup) - do NOT use a phone/Quick Setup.\n"
+                             "  3. Connect to Wi-Fi (or plug in Ethernet).\n"
+                             "  4. STOP at the Google sign-in screen. Do NOT sign in.\n"
+                             "Debugging access for this computer is already prepared in this temporary image, so do NOT\n"
+                             "open developer/debugging settings and do NOT sign in to Google.\n"
+                             "Once Wi-Fi (or Ethernet) is connected and you are at the sign-in screen, press Enter here to continue.\n"
                              "The guide will check the connection and ask for your confirmation before installing root.")
                 self.advance("root_ready")
             elif phase == "root_ready":
@@ -492,7 +512,10 @@ class Guide:
             elif phase == "magisk_setup":
                 self.ui.wait(MAGISK_OPEN + "\n\nAccept its 'Requires additional setup' message and let it restart.\n"
                              "When Android returns, use the same Settings path to open Magisk again.\n"
-                             "If that setup restart already finished, continue without repeating it.")
+                             "If that setup restart already finished, continue without repeating it.\n\n"
+                             "While you are in Magisk, open its Settings (gear, top-right) and set\n"
+                             "'Superuser access' to 'Apps and ADB'. The next step needs this, and setting\n"
+                             "it now means the Shell permission prompt will actually appear.")
                 self.advance("verify")
             elif phase == "verify":
                 self.verify()

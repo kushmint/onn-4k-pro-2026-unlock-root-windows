@@ -93,7 +93,7 @@ A stock backup does not guarantee recovery. Read the [recovery details](docs/REC
 
 ## Canada/ROW variant (`jarvis2_row`)
 
-**Hardware verified on:** JCA2627000951, URO3.260203.009.A2 / 15016191, bootloader 01.01.260304.134947, November 15, 2026.
+**Hardware verified on:** a jarvis2_row unit, URO3.260203.009.A2 / 15016191, bootloader 01.01.260304.134947, November 15, 2026.
 
 The Canadian/international onn 4K Pro ships with a `jarvis2_row` firmware variant. It uses
 identical hardware to the US model — same Amlogic S905X5M SoC, same partition layout, same
@@ -435,7 +435,7 @@ The packaged permanent-root verifier was also run on that unit.
 **Canada/ROW jarvis2_row (this fork):** AVB TA unlock, full network-only DSU root path
 (stock DSU boot + return, root DSU boot + Magisk install + flash + readback + cleanup),
 Magisk 30.7 permanent root, Widevine L1 preservation, SELinux Enforcing, and OTA update
-blocking were all verified on hardware (JCA2627000951, slot A, November 15, 2026).
+blocking were all verified on hardware (a jarvis2_row unit, slot A, November 15, 2026).
 The complete DSU lifecycle was tested: OTA download, DSU image build, stock rehearsal
 boot, root installation boot, init_boot flash with readback verification, DSU removal,
 and upload cleanup. Fastboot flash of Magisk-patched US init_boot was also independently
