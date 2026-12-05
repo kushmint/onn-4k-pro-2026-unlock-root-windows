@@ -22,7 +22,9 @@ Once root is verified, the guide offers two optional extras before it finishes:
    checked against a pinned hash and installed alongside any stock VLC/Kodi.
 2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
    restarts to load them.
-   - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL))
+   - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL)),
+     bundled version **2026.12.05.2** (older Dolby Vision TVs recognised, Dolby Vision kept on after the TV wakes,
+     *Stock DV* check with a one-press fix and *Save bug report* in its settings app)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio))
    - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule)).
@@ -32,6 +34,11 @@ Both are optional. Press Enter to skip, and install them any time later with
 `run_onn2026.bat install-apps` and `run_onn2026.bat install-modules`. Modules only add files under
 `/data/adb/modules` and never touch firmware. If a module causes trouble, boot Magisk safe mode by
 holding the remote's Back button or a direction button during start-up.
+
+**Already rooted with an older bundle?** Either install the new module zip from its
+[release page](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL/releases/latest) in the Magisk app, or download
+the latest `onn2026-windows.zip` and run `run_onn2026.bat install-modules` (it installs every module in the zip's
+`modules/` folder over the installed ones). Then restart the onn. The Dolby Vision FEL module keeps its settings.
 
 **Unlocking factory-resets the onn and could brick it.** Read the warnings below before you start.
 
