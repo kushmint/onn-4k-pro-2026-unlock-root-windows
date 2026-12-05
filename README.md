@@ -387,6 +387,12 @@ The zip's bundled EROFS tools are the tested versions. If a build tool is report
 missing or fails its version check, extract a fresh copy of the zip and copy your
 `work\` folder across, then resume the guide.
 
+The image is now packed **single-threaded** (`mkfs.erofs --workers=1`). This avoids a
+deadlock in the bundled EROFS tools' multithreaded compressor on PCs with many CPU
+cores — see the [changelog](#changelog). The packed image is byte-identical; only the
+hang is removed. A stalled build showing no CPU use and a 0-byte `mkfs.log` was the old
+symptom.
+
 ## Collect a slot-A diagnostic report
 
 Run the separate read-only collector. It accepts **slot A or B**, including a
@@ -459,6 +465,23 @@ responses. See the
 
 Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
+
+## Changelog
+
+### 2026-12-04
+
+- **Fixed: temporary-system build could hang forever on multi-core PCs.** During
+  *Building the temporary Android filesystem*, the bundled `mkfs.erofs`
+  (erofs-utils 1.8.10) deadlocked in its multithreaded `--tar` + lz4hc compression
+  path when it defaulted to one worker per CPU core (for example 16 workers on a
+  16-core PC). The step stalled with no CPU use and a 0-byte `mkfs.log` until the
+  15-minute limit tripped. The builder now passes `mkfs.erofs --workers=1`, forcing
+  single-threaded packing, which sidesteps the deadlock. **The packed image is
+  byte-identical** — only the hang is removed — so there is no change to device-side
+  behaviour or any safety check. Single-core PCs were never affected. Files:
+  `tools/build_dsu.py` (added `--workers=1`) and `NATIVE_SHA256.json` (updated the
+  bundled-input hash to match the patched script, so the guide's integrity check
+  still passes).
 
 ## Credits
 

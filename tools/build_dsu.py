@@ -212,6 +212,7 @@ def build(args):
                 raise o.Stop("Unexpected stock inode type: " + name)
     erofs = out / "system.erofs"
     command([args.mkfs_erofs, "--tar=f", "-zlz4hc,9", "-C4096", "-T1230768000",
+             "--workers=1",
              erofs, out / "system.tar"], out / "mkfs.log", "Building the temporary Android filesystem")
     command([args.fsck_erofs, "--extract=" + str(out / "verify-tree"), "--no-preserve", erofs],
             out / "verify-extract.log", "Checking the rebuilt filesystem")

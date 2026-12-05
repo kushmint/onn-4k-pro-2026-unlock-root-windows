@@ -31,7 +31,7 @@
   "tests/test_slot_report.py": "bf105b191bee341306df44a53f655b5285b3cfcd7fc165d502242a6d28db8681",
   "tests/test_slots.py": "18980ca23060419b237f33ba26a4e8293b5f7593d42d13f2a14b14b00239097e",
   "tests/test_workflow.py": "905b7b5f2347001b8e4dca774f7dc469331409fd07b3e246b34e76f8e483896c",
-  "tools/build_dsu.py": "27bbe13eacfae72772d1dd6191a003d0f3abf56f457edfc4f6bf4f68a46075d9",
+  "tools/build_dsu.py": "4349f2267053779db7fdac8baffd00074a729512ce3d17e29bebbd4d0701da9a",
   "tools/build_native.py": "541dcf75abe7b4723f931f86566b9f4ce6c66053a5802462786df971f001dcdd",
   "tools/erofs_metadata.py": "418b24ea3ab8879249f83ab2b7680db44cf48f4664dc9095cbe339d42f6ccf02",
   "tools/erofs_tools.py": "ea332bf20f3a224e72cc1d5fa72ccaf8e56ab2d7fe5f7de7e5b4cd1ebfc2a675",
