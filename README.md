@@ -23,9 +23,8 @@ Once root is verified, the guide offers two optional extras before it finishes:
 2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
    restarts to load them.
    - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL)),
-     bundled version **2026.12.07.1** (older Dolby Vision TVs recognised, Dolby Vision kept on after the TV wakes,
-     *Stock DV* check with a one-press fix, *Save bug report*, and a settings app that shows display-led Dolby Vision
-     correctly under *Automatic*)
+     bundled version **2026.12.07.2** (older Dolby Vision TVs recognised, Dolby Vision kept on after the TV wakes,
+     *Stock DV* check with a one-press fix, *Save bug report*, and a settings app whose *Apply* works on new installs)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio))
    - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule)).
