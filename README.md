@@ -400,6 +400,46 @@ cores — see the [changelog](#changelog). The packed image is byte-identical; o
 hang is removed. A stalled build showing no CPU use and a 0-byte `mkfs.log` was the old
 symptom.
 
+### "Building the temporary Android filesystem failed (exit 2816)": Microsoft Defender
+
+Exit code **2816** means the bundled `mkfs.erofs` crashed (Cygwin reports a crash
+from signal 11, a segmentation fault, as 2816). A normal tool error exits with 1.
+On a reported fresh Windows 11 PC the cause was **Microsoft Defender real-time
+protection** scanning the image while `mkfs.erofs` was writing it. With Defender
+paused, the same build went through.
+
+Rather than turning Defender off, exclude just the tool's folder. Open
+**PowerShell as administrator** and run this, changing the path to wherever you
+extracted the zip:
+
+```powershell
+Add-MpPreference -ExclusionPath "C:\Temp\onn2026-windows"
+```
+
+Then run `run_onn2026.bat` again from the same folder. The build is a
+computer-only step and is safe to rerun. Remove the exclusion once the onn is
+rooted:
+
+```powershell
+Remove-MpPreference -ExclusionPath "C:\Temp\onn2026-windows"
+```
+
+If you paused real-time protection instead, turn it back on afterwards (Windows
+also turns it back on by itself after a while). Other antivirus products can
+cause the same crash; exclude the folder in them the same way.
+
+## If a download fails with `CERTIFICATE_VERIFY_FAILED`
+
+Use release **v2026.12.12.1 or later**. A fresh Windows install holds only a
+few root certificates and downloads the rest the first time Edge or another
+Windows component needs them. Python never triggers that download, so older
+bundles could stop with `certificate verify failed: unable to get local issuer
+certificate`, even with every update installed. The tool now also trusts a
+bundled copy of Mozilla's CA list (`app/certs/cacert.pem`). Every download is
+still checked against its pinned SHA-256. Your saved progress carries over:
+extract the new zip, copy your `work\` folder across, and run
+`run_onn2026.bat` again.
+
 ## Collect a slot-A diagnostic report
 
 Run the separate read-only collector. It accepts **slot A or B**, including a
@@ -474,6 +514,19 @@ Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ## Changelog
+
+### 2026-12-12
+
+- **Fixed: downloads failing with `CERTIFICATE_VERIFY_FAILED` on fresh Windows
+  installs** (release v2026.12.12.1). The tool now also trusts a bundled copy of
+  Mozilla's CA list (`certs/cacert.pem`) alongside the Windows store. Downloads
+  are still SHA-256 pinned. See
+  [If a download fails](#if-a-download-fails-with-certificate_verify_failed).
+- **Documented: `mkfs.erofs` crash (exit 2816) caused by Microsoft Defender.**
+  Excluding the tool's folder from real-time scanning lets the build finish. See
+  [exit 2816](#building-the-temporary-android-filesystem-failed-exit-2816-microsoft-defender).
+- A test that could loop forever and use up all memory now ends normally. This
+  affects only the tests, not the tool.
 
 ### 2026-12-04
 
