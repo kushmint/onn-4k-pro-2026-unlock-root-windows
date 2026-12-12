@@ -431,7 +431,8 @@ class RestartTests(unittest.TestCase):
                         return original_run(guide)
                 with patch.object(g.sys.stdin, "isatty", return_value=True), patch.object(o, "verify_files"), \
                      patch.object(o, "ROOT", self.work), patch.object(g.shutil, "which", return_value="fake-adb"), \
-                     patch.object(g, "Backend", return_value=self.device), patch.object(g.Guide, "run", new=run):
+                     patch.object(g, "Backend", return_value=self.device), patch.object(g.Guide, "run", new=run), \
+                     patch.object(g, "offer_apps"), patch.object(g, "offer_modules"):
                     self.assertEqual(g.start(args, self.ui), 0)
                 self.assertEqual(entered[-1], "consent")
                 self.assertEqual(self.device.state, "normal")
@@ -440,11 +441,15 @@ class RestartTests(unittest.TestCase):
     def test_r_menu_can_restart_before_a_preflight_failure_is_replayed(self):
         self.state.update(phase="install", pending={"phase": "install", "receipt": str(self.work / "missing.json")})
         o.save(self.path, self.state)
-        self.ui.read = lambda prompt: "r"
+        # One answer only: any further prompt raises StopIteration instead of
+        # looping forever (an endless re-prompt once filled memory until the PC froze).
+        answers = iter(["r"])
+        self.ui.read = lambda prompt: next(answers)
         args = o.parser().parse_args(["--work", str(self.work), "--connection", str(self.connection), "guide"])
         with patch.object(g.sys.stdin, "isatty", return_value=True), patch.object(o, "verify_files"), \
              patch.object(o, "ROOT", self.work), patch.object(g.shutil, "which", return_value="fake-adb"), \
-             patch.object(g, "Backend", return_value=self.device), patch.object(g.Guide, "run") as run:
+             patch.object(g, "Backend", return_value=self.device), patch.object(g.Guide, "run") as run, \
+             patch.object(g, "offer_apps"), patch.object(g, "offer_modules"):
             self.assertEqual(g.start(args, self.ui), 0)
         run.assert_called_once()
         self.assertEqual(recovery.read(self.path)["phase"], "consent")
