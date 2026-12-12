@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shlex
 import shutil
+import ssl
 import struct
 import subprocess
 import sys
@@ -52,6 +53,23 @@ def _lock_exclusive_nonblocking(handle):
 
 ROOT = Path(__file__).resolve().parent
 PROFILE = json.loads((ROOT / "profile.json").read_text())
+
+
+def tls_context():
+    # The system store alone fails on Windows PCs that have not yet fetched a
+    # root (Windows installs roots on demand; Python does not trigger that).
+    # Also trust the bundled Mozilla CA list. Every download is still SHA-256 pinned.
+    context = ssl.create_default_context()
+    bundled = ROOT / "certs" / "cacert.pem"
+    if bundled.is_file():
+        context.load_verify_locations(cafile=str(bundled))
+    return context
+
+
+def urlopen(url, timeout=30):
+    return urllib.request.urlopen(url, timeout=timeout, context=tls_context())
+
+
 IDENTITY = FIELDS
 UNLOCKED = {"ro.boot.flash.locked": "0", "ro.boot.vbmeta.device_state": "unlocked",
             "ro.boot.verifiedbootstate": "orange"}
@@ -538,7 +556,7 @@ def download(url, destination, expected, expected_size=None):
     temporary = destination.with_name(destination.name + ".partial-" + uuid.uuid4().hex)
     size = 0
     content_length = None
-    with urllib.request.urlopen(url, timeout=30) as source, temporary.open("xb") as output:
+    with urlopen(url) as source, temporary.open("xb") as output:
         try:
             content_length = int(source.headers.get("Content-Length", 0)) or None
         except (TypeError, ValueError):

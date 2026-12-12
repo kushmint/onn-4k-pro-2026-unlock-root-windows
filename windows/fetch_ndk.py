@@ -9,6 +9,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import shutil
+import ssl
 import sys
 import tempfile
 import urllib.request
@@ -17,6 +18,18 @@ import zipfile
 NDK_VERSION = "28.2.13676358"            # r28c, matches profile.json ndk_version
 NDK_DIRNAME = "android-ndk-r28c"
 NDK_URL = "https://dl.google.com/android/repository/android-ndk-r28c-windows.zip"
+
+
+def tls_context():
+    # Windows system roots plus the bundled Mozilla CA list (app/certs in the
+    # bundle, certs/ in the repo): some PCs lack Google's root until Windows fetches it.
+    context = ssl.create_default_context()
+    here = Path(__file__).resolve().parent
+    for bundled in (here / "certs" / "cacert.pem", here.parent / "certs" / "cacert.pem"):
+        if bundled.is_file():
+            context.load_verify_locations(cafile=str(bundled))
+            break
+    return context
 
 
 def main():
@@ -33,7 +46,7 @@ def main():
         archive = Path(tmp) / "ndk.zip"
         print(f"Downloading NDK r28c (this is ~1 GB and happens only once)...\n  {NDK_URL}")
         req = urllib.request.Request(NDK_URL, headers={"User-Agent": "onn2026-ndk-fetch"})
-        with urllib.request.urlopen(req) as response, archive.open("wb") as out:
+        with urllib.request.urlopen(req, context=tls_context()) as response, archive.open("wb") as out:
             total = int(response.headers.get("Content-Length") or 0)
             done = 0
             while chunk := response.read(1024 * 1024):

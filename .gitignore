@@ -34,3 +34,6 @@ ndk/
 CLAUDE.md
 .claude/
 START-HERE-WINDOWS.txt
+
+# Bundled Mozilla CA list (certifi), trusted alongside the Windows store
+!certs/cacert.pem

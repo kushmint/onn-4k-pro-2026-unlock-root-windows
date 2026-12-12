@@ -189,7 +189,7 @@ def build_dsu(device, args):
                   "Incomplete or changed cached DSU input: " + name)
     avbtool = cache / "avbtool.py"
     if not avbtool.exists():
-        with urllib.request.urlopen(o.PROFILE["avbtool"]["url"], timeout=30) as response:
+        with o.urlopen(o.PROFILE["avbtool"]["url"]) as response:
             data = base64.b64decode(b"".join(response.read().split()), validate=True)
         o.require(hashlib.sha256(data).hexdigest() == o.PROFILE["avbtool"]["sha256"], "AVB source changed")
         with avbtool.open("xb") as stream:
