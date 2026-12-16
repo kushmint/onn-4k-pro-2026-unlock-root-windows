@@ -27,8 +27,13 @@ Once root is verified, the guide offers two optional extras before it finishes:
      *Stock DV* check with a one-press fix, *Save bug report*, and a settings app whose *Apply* works on new installs)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio))
-   - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule)).
-     It needs **Zygisk** turned on in Magisk's settings and the Dolby Vision FEL module installed.
+   - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule))
+   - **Nuvio DV FEL** ([ONN4k-NuvioPatchModule](https://github.com/kushmint/ONN4k-NuvioPatchModule)). In Nuvio, set
+     *Dolby Vision Handling* to *Off (native)*.
+   - **Stremio DV FEL** ([ONN4k-StremioPatchModule](https://github.com/kushmint/ONN4k-StremioPatchModule))
+
+   The Syncler, Nuvio and Stremio modules play Dolby Vision FEL in each app's built-in player. They need **Zygisk**
+   turned on in Magisk's settings and the Dolby Vision FEL module installed.
 
 Both are optional. Press Enter to skip, and install them any time later with
 `run_onn2026.bat install-apps` and `run_onn2026.bat install-modules`. Modules only add files under

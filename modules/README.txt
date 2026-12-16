@@ -24,10 +24,12 @@ Notes
   the command prints the step-by-step instructions to fix it.
 - Modules are installed with "magisk --install-module" and take effect on the
   next reboot. Nothing is written to firmware partitions.
-- The Syncler module (onn-syncler-fel-*.zip) needs Magisk's Zygisk turned on,
-  and needs the onn_dvfel (Dolby Vision FEL) module installed too. To turn
+- The Syncler, Nuvio and Stremio modules (onn-syncler-fel-*.zip,
+  onn-nuvio-fel-*.zip, onn-stremio-fel-*.zip) need Magisk's Zygisk turned on,
+  and need the onn_dvfel (Dolby Vision FEL) module installed too. To turn
   Zygisk on: open the Magisk app > Settings (gear icon) > switch on "Zygisk",
-  then reboot the onn. Without Zygisk the Syncler module does nothing.
+  then reboot the onn. Without Zygisk these modules do nothing.
+- Nuvio: set Nuvio's "Dolby Vision Handling" to "Off (native)".
 - If the onn ever fails to boot after adding a module, boot Magisk SAFE MODE
   (hold a direction/Back button on the remote during startup). Safe mode
   disables all modules so you can remove the bad one, then reboot normally.
