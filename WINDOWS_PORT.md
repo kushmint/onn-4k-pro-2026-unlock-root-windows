@@ -40,7 +40,7 @@ bundle's embedded Python, placeholder ROW serial `JCATESTBUILD0001`, slot `_a`:
   **Needs the user's actual audio + Dolby Vision module zips** dropped in `modules/`,
   and an on-device run to confirm (couldn't test: the box's adb is unauthorized).
 
-**Device connectivity (incomplete):** the box `192.168.2.141` became reachable
+**Device connectivity (incomplete):** the test box became reachable
 after NordVPN's OpenVPN channel was dropped (adb 5555 open), but adb stays
 `unauthorized` — the Android-TV network-adb "allow debugging" dialog never renders,
 and only classic USB debugging is available. Pending: user does Developer options →

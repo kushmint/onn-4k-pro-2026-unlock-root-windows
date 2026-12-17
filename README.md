@@ -371,7 +371,7 @@ Open a Command Prompt in the zip folder and add options after `run_onn2026.bat`.
 Example with all common options:
 
 ```bat
-run_onn2026.bat --target 192.168.2.142:5555 --work D:\onn-root-work guide
+run_onn2026.bat --target 192.168.1.50:5555 --work D:\onn-root-work guide
 ```
 
 The [advanced command reference](docs/MANUAL.md) retains the individual commands
