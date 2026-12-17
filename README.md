@@ -527,6 +527,10 @@ installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ### 2026-12-16
 
+- **Fixed: `install-modules` and `install-apps` stopped with "Supply one explicit --target"** when run
+  with no options, as this README says to (release v2026.12.16.4). They now use the onn the guide saved;
+  with several saved onns they list them for `--connection`. A failed module install at the end of the
+  guide now shows a retry page instead of ending as a stop, and a missing module file says so.
 - **Updated: Lossless Audio module v2.2 → v2.3**
   ([release](https://github.com/kushmint/ONN4k-Lossless-Audio/releases/tag/v2.3)), bundled as
   `modules/onn-lossless-passthrough-v2.3.zip`.
