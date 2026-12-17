@@ -26,7 +26,8 @@ Once root is verified, the guide offers two optional extras before it finishes:
      bundled version **2026.12.07.2** (older Dolby Vision TVs recognised, Dolby Vision kept on after the TV wakes,
      *Stock DV* check with a one-press fix, *Save bug report*, and a settings app whose *Apply* works on new installs)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
-     ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio))
+     ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio)),
+     bundled version **v2.3** (7.1 DTS-HD MA and DTS:X now bitstream in ExoPlayer apps such as Nuvio and Just Player)
    - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule))
    - **Nuvio DV FEL** ([ONN4k-NuvioPatchModule](https://github.com/kushmint/ONN4k-NuvioPatchModule)). In Nuvio, set
      *Dolby Vision Handling* to *Off (native)*.
@@ -519,6 +520,26 @@ Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ## Changelog
+
+### 2026-12-16
+
+- **Updated: Lossless Audio module v2.2 → v2.3**
+  ([release](https://github.com/kushmint/ONN4k-Lossless-Audio/releases/tag/v2.3)), bundled as
+  `modules/onn-lossless-passthrough-v2.3.zip`.
+  - **Fixed: 7.1 DTS-HD MA and DTS:X tracks were decoded to 7.1 PCM in ExoPlayer apps**
+    (Nuvio, Just Player and others) instead of being bitstreamed. MKV DTS tracks are read as
+    plain DTS, and the box only advertised plain DTS up to 5.1, so ExoPlayer refused
+    passthrough for 8-channel tracks. The module now adds a 7.1 DTS profile to the audio
+    policy. No binary changes. 5.1 tracks and other players (Stremio, Kodi) were not affected.
+  - Tested in Nuvio on the Canadian unit with a Denon AVR: DTS:X 7.1 now shows DTS:X on the
+    receiver; TrueHD 7.1 Atmos and DTS-HD MA 5.1 still bitstream.
+  - **Already rooted?** Flash `onn-lossless-passthrough-v2.3.zip` in the Magisk app, or run
+    `run_onn2026.bat install-modules` from the new zip, then restart the onn.
+- **Added: Nuvio and Stremio DV FEL modules** (2026.12.15.1). Both need Zygisk and the Dolby
+  Vision FEL module, like Syncler.
+- **Updated: FEL players** (VLC and Kodi) to
+  [ONN4k-FEL-Players v2026.12.16](https://github.com/kushmint/ONN4k-FEL-Players/releases/tag/v2026.12.16),
+  with the frame-cadence fix.
 
 ### 2026-12-12
 
