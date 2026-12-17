@@ -301,6 +301,10 @@ def offer_modules(backend, ui, record):
         ui.page("Grant Shell access, then install modules", str(error) +
                 "\n\nAfter granting it, run:  run_onn2026.bat install-modules")
         return
+    except (o.Stop, OSError, ValueError, subprocess.SubprocessError) as error:
+        ui.page("Module install did not finish", str(error) +
+                "\n\nYour root is unaffected. Try again later with:  run_onn2026.bat install-modules --reboot")
+        return
     ui.page("Modules installed",
             "Installed " + str(report["count"]) + " module(s):\n"
             + "\n".join("  - " + item["file"] for item in report["modules_installed"]) +

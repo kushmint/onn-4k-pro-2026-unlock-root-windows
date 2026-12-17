@@ -792,6 +792,15 @@ def main(argv=None):
                 result = connection.devices(args.work)
             else:
                 import connection
+                if args.command in ("install-modules", "install-apps") and not (args.connection or args.target):
+                    # The optional extras run on an onn the guide already saved; use it when there is one.
+                    rows = connection.devices(args.work)["saved_devices"]
+                    require(rows, "No saved onn found. Run adb connect <onn IP address>, then add "
+                                  "--target <onn IP address>:5555 (for example --target 192.168.1.50:5555).")
+                    require(len(rows) == 1, "More than one onn is saved. Choose one with --connection:\n" +
+                            "\n".join("  " + r["name"] + " | last address " + r["last_target"] +
+                                      " | --connection " + r["connection_file"] for r in rows))
+                    args.connection = Path(rows[0]["connection_file"])
                 saved = connection.load(args.connection) if args.connection else None
                 device = Device(session, saved["target"] if saved else args.target, args.adb)
                 if saved:

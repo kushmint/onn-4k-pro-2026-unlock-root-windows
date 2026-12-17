@@ -41,6 +41,10 @@ Both are optional. Press Enter to skip, and install them any time later with
 `/data/adb/modules` and never touch firmware. If a module causes trouble, boot Magisk safe mode by
 holding the remote's Back button or a direction button during start-up.
 
+These commands use the onn the guide saved, so no options are needed. If several onns are saved, the command
+lists them; add `--connection <file>` to pick one. For an onn the guide never saw, add
+`--target <onn IP address>:5555` (for example `--target 192.168.1.50:5555`).
+
 **Already rooted with an older bundle?** Either install the new module zip from its
 [release page](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL/releases/latest) in the Magisk app, or download
 the latest `onn2026-windows.zip` and run `run_onn2026.bat install-modules` (it installs every module in the zip's

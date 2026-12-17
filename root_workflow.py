@@ -597,7 +597,8 @@ def install_modules(device, args):
     o.require(modules, "No Magisk module .zip files found. Put them in the bundle's "
                        "modules folder, or pass --module <path-to-module>.zip.")
     for path in modules:
-        o.require(path.is_file() and zipfile.is_zipfile(path), "Not a .zip file: " + str(path))
+        o.require(path.is_file(), "Module file not found: " + str(path))
+        o.require(zipfile.is_zipfile(path), "Not a .zip file: " + str(path))
         with zipfile.ZipFile(path) as archive:
             o.require("module.prop" in archive.namelist(),
                       "Not a Magisk module (no module.prop): " + path.name)
