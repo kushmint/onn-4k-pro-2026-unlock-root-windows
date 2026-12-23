@@ -23,8 +23,8 @@ Once root is verified, the guide offers two optional extras before it finishes:
 2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
    restarts to load them.
    - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL)),
-     bundled version **2026.12.07.2** (older Dolby Vision TVs recognised, Dolby Vision kept on after the TV wakes,
-     *Stock DV* check with a one-press fix, *Save bug report*, and a settings app whose *Apply* works on new installs)
+     bundled version **2026.12.23.1** (no more green flashes in FEL videos at 60 Hz, no black screen after leaving
+     a player, *Off* fixed, *Stock DV* check with a one-press fix, *Save bug report*)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio)),
      bundled version **v2.3** (7.1 DTS-HD MA and DTS:X now bitstream in ExoPlayer apps such as Nuvio and Just Player)
@@ -524,6 +524,14 @@ Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ## Changelog
+
+### 2026-12-23
+
+- **Updated: Dolby Vision FEL module 2026.12.07.2 → 2026.12.23.1** (release v2026.12.23.1)
+  ([release](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL/releases/tag/v2026.12.23.1)): fixes green
+  flashes and hitching in FEL videos at 60 Hz, a black screen after leaving a player, and a green picture
+  with the output set to *Off*. Already rooted? Run `run_onn2026.bat install-modules` again, or install the module zip
+  in the Magisk app. Your settings are kept.
 
 ### 2026-12-16
 
