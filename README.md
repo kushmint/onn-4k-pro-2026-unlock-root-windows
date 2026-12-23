@@ -527,6 +527,11 @@ installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ### 2026-12-23
 
+- **Updated: FEL players** (VLC and Kodi) v2026.12.16 → v2026.12.23 (release v2026.12.23.2)
+  ([release](https://github.com/kushmint/ONN4k-FEL-Players/releases/tag/v2026.12.23)): Kodi showed no picture for
+  Dolby Vision profile 7 films on some setups when FEL was not available, for example with the module's
+  output set to *Off*. Already rooted? Run `run_onn2026.bat install-apps` from the new zip, or install the APKs over
+  the old ones. Your settings are kept.
 - **Updated: Dolby Vision FEL module 2026.12.07.2 → 2026.12.23.1** (release v2026.12.23.1)
   ([release](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL/releases/tag/v2026.12.23.1)): fixes green
   flashes and hitching in FEL videos at 60 Hz, a black screen after leaving a player, and a green picture
