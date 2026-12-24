@@ -314,10 +314,10 @@ def offer_modules(backend, ui, record):
 
 
 def offer_apps(backend, ui):
-    """After a completed root, optionally sideload the FEL player apps.
+    """After a completed root, optionally sideload onn Updater and the FEL player apps.
 
     Runs before offer_modules (which reboots), so the device is still up. The
-    APKs are downloaded at runtime from the pinned release and verified; they
+    APKs are downloaded at runtime from the pinned releases and verified; they
     install like ordinary apps and need no reboot. Declining changes nothing.
     """
     players = o.PROFILE.get("fel_players") or []
@@ -326,12 +326,13 @@ def offer_apps(backend, ui):
     while True:
         listing = "\n".join("  " + str(i) + ". " + p["name"] + "  (" + p.get("label", p["name"]) + ")"
                             for i, p in enumerate(players, 1))
-        ui.page("Install FEL player apps (optional)",
-                "Optional FEL video players, installed as apps (downloaded from the pinned release and\n"
-                "verified by hash). They are separate FEL builds and sit alongside any stock VLC/Kodi.\n"
+        ui.page("Install onn Updater and FEL players (optional)",
+                "onn Updater installs and updates the players and modules later, on the onn itself. The\n"
+                "players are signde's Dolby Vision FEL builds and sit alongside any stock VLC/Kodi.\n"
+                "Each is downloaded from its GitHub release and verified by hash.\n"
                 "Choose which to install now:\n"
                 + listing +
-                "\n\nInstalling needs internet (about 60-75 MB each). For Dolby Vision FEL these players also\n"
+                "\n\nInstalling needs internet (up to about 75 MB each). For Dolby Vision FEL the players also\n"
                 "need the onn-dvfel Magisk module active (offered on the next screen). You can install\n"
                 "these apps any time later with:  run_onn2026.bat install-apps")
         answer = ui.ask("Enter the number(s) to install (e.g. 1  or  1 2), A for all, or just Enter to skip: ").strip().lower()
@@ -352,21 +353,29 @@ def offer_apps(backend, ui):
         selected = [players[i - 1]["name"] for i in picks]
         break
     context = backend.prepare("apps")
-    ui.page("Installing FEL player apps",
+    ui.page("Installing apps",
             "Downloading and installing the selected app(s) now - do NOT close this window.\n"
-            "Each is fetched (about 60-75 MB) then installed; this can take a minute per app.\n"
+            "Each is fetched (up to about 75 MB) then installed; this can take a minute per app.\n"
             "Progress appears below:\n")
     try:
         with working(ui):
             report = flow.install_apps(context.device, SimpleNamespace(app=selected))
     except (o.Stop, OSError, ValueError, subprocess.SubprocessError) as error:
-        ui.page("FEL player install did not finish", str(error) +
+        ui.page("App install did not finish", str(error) +
                 "\n\nYour root is unaffected. You can try again later with:  run_onn2026.bat install-apps")
         return
-    ui.page("FEL player apps installed",
+    kept = ""
+    if report.get("needs_onn_updater"):
+        kept += ("\n\nNot replaced, because your current version has another signing key:\n"
+                 + "\n".join("  - " + name for name in report["needs_onn_updater"]) +
+                 "\nOpen onn Updater on the onn and install them there. It keeps their settings.")
+    if report.get("already_newer"):
+        kept += ("\n\nLeft alone, because the onn already has a newer version:\n"
+                 + "\n".join("  - " + name for name in report["already_newer"]))
+    ui.page("App install finished",
             "Installed " + str(report["count"]) + " app(s):\n"
-            + "\n".join("  - " + item["file"] for item in report["apps_installed"]) +
-            "\n\nThey appear in your apps as the FEL builds of VLC/Kodi. Dolby Vision FEL works only\n"
+            + "\n".join("  - " + item["file"] for item in report["apps_installed"]) + kept +
+            "\n\nonn Updater needs root: choose Grant when Magisk asks. Dolby Vision FEL works only\n"
             "while the onn-dvfel Magisk module is installed and active.")
 
 

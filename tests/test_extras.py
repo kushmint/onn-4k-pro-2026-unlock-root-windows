@@ -73,18 +73,21 @@ class OfferTests(unittest.TestCase):
     def bundled(self):
         return [p.name for p in sorted((o.ROOT / "modules").glob("*.zip"))]
 
-    def test_all_five_bundled_modules_are_offered(self):
+    def test_all_six_bundled_modules_are_offered(self):
         names = self.bundled()
         for prefix in ("onn-dvfel-magisk-", "onn-lossless-passthrough-", "onn-nuvio-fel-",
-                       "onn-stremio-fel-", "onn-syncler-fel-"):
+                       "onn-stremio-fel-", "onn-syncler-fel-", "onn-plex-fel-"):
             self.assertTrue(any(n.startswith(prefix) for n in names), prefix)
 
-    def test_both_fel_players_are_pinned(self):
-        players = {p["name"]: p for p in o.PROFILE["fel_players"]}
-        self.assertEqual(set(players), {"VLC-onn.apk", "Kodi-onn.apk"})
-        for player in players.values():
+    def test_updater_and_fel_players_are_pinned(self):
+        owners = {"com.kushmint.onnupdater": "kushmint", "org.videolan.vlc.fel": "signde",
+                  "org.xbmc.kodi.fel": "signde", "net.signde.felo": "signde"}
+        players = {p["package"]: p for p in o.PROFILE["fel_players"]}
+        self.assertEqual(set(players), set(owners))
+        for package, player in players.items():
             self.assertRegex(player["sha256"], r"^[0-9a-f]{64}$")
-            self.assertTrue(player["url"].startswith("https://github.com/kushmint/ONN4k-FEL-Players/releases/download/"))
+            self.assertTrue(player["url"].startswith("https://github.com/" + owners[package] + "/"))
+            self.assertTrue(player["url"].endswith("/" + player["name"]))
 
     def test_enter_skips_without_touching_the_device(self):
         calls, ui, backend = self.modules([""])
@@ -104,7 +107,7 @@ class OfferTests(unittest.TestCase):
 
     def test_pick_one_player(self):
         calls, ui, backend = self.apps(["2"])
-        self.assertEqual(calls, [["Kodi-onn.apk"]])
+        self.assertEqual(calls, [["VLC-FEL-v0.1.3-experimental.apk"]])
 
     def test_denied_root_shows_grant_help(self):
         calls, ui, backend = self.modules(["a"], RootAccessUnavailable("denied"))
@@ -116,7 +119,50 @@ class OfferTests(unittest.TestCase):
 
     def test_failed_player_install_does_not_end_the_guide_as_a_stop(self):
         calls, ui, backend = self.apps(["a"], OSError("network down"))
-        self.assertEqual(ui.pages[-1], "FEL player install did not finish")
+        self.assertEqual(ui.pages[-1], "App install did not finish")
+
+    def install(self, outputs):
+        """Run install_apps with adb's answer for each package; return its report and the adb commands."""
+        commands = []
+
+        class Device:
+            binding, s = {}, SimpleNamespace(path=Path("/receipts"))
+
+            def identify(self, unlocked=False):
+                pass
+
+            def shell(self, label, *args, **kwargs):
+                commands.append(args)
+                return {"returncode": 0}
+
+            def call(self, label, *args, **kwargs):
+                commands.append(args)
+                package = next(p["package"] for p in o.PROFILE["fel_players"] if p["name"] == Path(args[-1]).name)
+                text = outputs.get(package, "Success")
+                return {"returncode": 0 if text == "Success" else 1, "stdout": "", "stderr": text}
+        with mock.patch.object(o, "download", lambda url, path, sha, size: path), mock.patch.object(o, "save"), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return flow.install_apps(Device(), SimpleNamespace(app=None)), commands
+
+    def test_player_with_another_key_is_left_for_onn_updater(self):
+        report, commands = self.install({
+            "org.videolan.vlc.fel": "Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match]",
+            "org.xbmc.kodi.fel": "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"})
+        self.assertEqual(report["needs_onn_updater"], ["VLC-FEL-v0.1.3-experimental.apk"])
+        self.assertEqual(report["already_newer"], ["Kodi-Piers-FEL-v22.0-RC2-experimental.4.apk"])
+        self.assertEqual([a["package"] for a in report["apps_installed"]], ["com.kushmint.onnupdater", "net.signde.felo"])
+        self.assertEqual({c[0] for c in commands}, {"install"})
+        self.assertIn("Open onn Updater", report["next"])
+
+    def test_only_kodi_gets_all_files_access(self):
+        report, commands = self.install({})
+        self.assertEqual(report["count"], 4)
+        self.assertEqual([c for c in commands if c[0] == "appops"],
+                         [("appops", "set", "org.xbmc.kodi.fel", "MANAGE_EXTERNAL_STORAGE", "allow")])
+
+    def test_other_install_failures_still_stop(self):
+        with self.assertRaises(o.Stop):
+            self.install({"net.signde.felo": "Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]"})
 
     def test_windows_commands_are_shown(self):
         text = (o.ROOT / "guide.py").read_text()

@@ -17,9 +17,18 @@ and run **`run_onn2026.bat`** from it. The batch file walks you through everythi
 
 Once root is verified, the guide offers two optional extras before it finishes:
 
-1. **FEL player apps.** Special builds of **VLC** and **Kodi** with Dolby Vision FEL playback
-   ([ONN4k-FEL-Players](https://github.com/kushmint/ONN4k-FEL-Players)). They are downloaded,
-   checked against a pinned hash and installed alongside any stock VLC/Kodi.
+1. **Apps**, each downloaded from its GitHub release and checked against a pinned hash:
+   - **onn Updater** ([ONN4k-Module-Updater](https://github.com/kushmint/ONN4k-Module-Updater)): installs and updates the players
+     and modules on the onn itself. See [onn Updater](#onn-updater).
+   - **VLC FEL** v0.1.3 and **Kodi FEL** v22.0 experimental.4, players with Dolby Vision FEL, by
+     **[signde](https://github.com/signde)** ([VLC](https://github.com/signde/vlc-fel-android/releases),
+     [Kodi](https://github.com/signde/xbmc/releases)). They install alongside any stock VLC/Kodi. signde's builds now
+     support the onn directly and replace the ONN4k-FEL-Players builds used here before.
+   - **Felo** v0.3.0, a player for a [Silo](https://github.com/Silo-Server) media server with Dolby Vision FEL, also by
+     **signde** ([releases](https://github.com/signde/silo-android/releases)). signde made it work
+     on the onn and tested it there.
+
+   signde marks all three as experimental. Kodi is also given access to all files, so it can play local and USB media.
 2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
    restarts to load them.
    - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL)),
@@ -32,8 +41,11 @@ Once root is verified, the guide offers two optional extras before it finishes:
    - **Nuvio DV FEL** ([ONN4k-NuvioPatchModule](https://github.com/kushmint/ONN4k-NuvioPatchModule)). In Nuvio, set
      *Dolby Vision Handling* to *Off (native)*.
    - **Stremio DV FEL** ([ONN4k-StremioPatchModule](https://github.com/kushmint/ONN4k-StremioPatchModule))
+   - **Plex DV FEL** by **[krishabang](https://github.com/krishabang)**
+     ([onn-plex-fel](https://github.com/krishabang/onn-plex-fel)), bundled version **2026.12.18.1**. Its author tested it with
+     Plex 10.26.0.2578 only; I haven't tested it. It loads only into Plex. The file has to direct play: a server transcode removes the FEL layer.
 
-   The Syncler, Nuvio and Stremio modules play Dolby Vision FEL in each app's built-in player. They need **Zygisk**
+   The Syncler, Nuvio, Stremio and Plex modules play Dolby Vision FEL in each app's built-in player. They need **Zygisk**
    turned on in Magisk's settings and the Dolby Vision FEL module installed.
 
 Both are optional. Press Enter to skip, and install them any time later with
@@ -53,6 +65,24 @@ the latest `onn2026-windows.zip` and run `run_onn2026.bat install-modules` (it i
 **Unlocking factory-resets the onn and could brick it.** Read the warnings below before you start.
 
 ---
+
+## onn Updater
+
+[onn Updater](https://github.com/kushmint/ONN4k-Module-Updater) keeps the players and modules up to date without a computer. Pick items
+with the remote and press **Install selected**. It checks GitHub every 6 hours and shows a notification when there is
+something new; you choose what to install. It needs Magisk root, so choose **Grant** when Magisk asks. Modules become
+active after a restart.
+
+**Have VLC or Kodi from ONN4k-FEL-Players?** signde's builds have a different signing key, so Android can't install them
+over the old ones. `install-apps` leaves the old player alone and tells you. Open onn Updater and install the player
+there: it moves you to signde's build and keeps your settings. It can't do that if another profile on the onn has used
+that player.
+
+### Credits for the players and modules
+
+- **[signde](https://github.com/signde)**: VLC FEL, Kodi FEL and Felo, and the Fire TV FEL work the onn support builds on.
+- **[krishabang](https://github.com/krishabang)**: the Plex DV FEL module.
+- **[djnice](https://github.com/djnice)**: the original VLC FEL for Android and the FEL kernel module design.
 
 ## About the original tool
 
@@ -524,6 +554,20 @@ Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ## Changelog
+
+### 2026-12-24
+
+- **Changed: VLC and Kodi are now [signde](https://github.com/signde)'s own builds**
+  ([VLC FEL v0.1.3](https://github.com/signde/vlc-fel-android/releases/tag/v0.1.3-fc3-experimental),
+  [Kodi FEL experimental.4](https://github.com/signde/xbmc/releases/tag/v22.0-fel-experimental.4)), which now support the
+  onn. In my test a TrueHD clip played at full speed in this VLC; in the old one it ran at about half speed. If you have the old
+  players, move to these with onn Updater to keep your settings.
+- **Added: [onn Updater](https://github.com/kushmint/ONN4k-Module-Updater)**, an app that installs and updates the players and modules on
+  the onn itself.
+- **Added: Felo v0.3.0** by signde, a player for a Silo server with Dolby Vision FEL. signde made it work on the onn too.
+- **Added: Plex DV FEL module 2026.12.18.1** by [krishabang](https://github.com/krishabang/onn-plex-fel). Needs Zygisk and the
+  Dolby Vision FEL module.
+- `install-apps` never uninstalls anything. It leaves a player alone if it has another signing key or is already newer.
 
 ### 2026-12-23
 

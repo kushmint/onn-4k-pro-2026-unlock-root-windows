@@ -60,20 +60,39 @@
   "dsu_stock_init_sha256": "2ca1dfe68078a6b8801f3733824117acbce6b823a1dea42aa54e434d1784539e",
   "fel_players": [
     {
-      "name": "VLC-onn.apk",
-      "label": "VLC (FEL)",
-      "package": "org.videolan.vlc.fel",
-      "url": "https://github.com/kushmint/ONN4k-FEL-Players/releases/download/v2026.12.23/VLC-onn.apk",
-      "sha256": "52080a71fe0e986ba8af8f297ea664815c9c3cc2cd2a84c6ee46bd7b6023b8ff",
-      "size": 65030216
+      "name": "onn-updater-1.0.apk",
+      "label": "onn Updater: installs and updates these players and modules on the onn",
+      "package": "com.kushmint.onnupdater",
+      "url": "https://github.com/kushmint/ONN4k-Module-Updater/releases/download/v1.0/onn-updater-1.0.apk",
+      "sha256": "6df1c8f592d970714dc517899100366a20b64a7b32ca1131839ef5121fc9bd74",
+      "size": 74695
     },
     {
-      "name": "Kodi-onn.apk",
-      "label": "Kodi (FEL)",
+      "name": "VLC-FEL-v0.1.3-experimental.apk",
+      "label": "VLC (FEL), by signde",
+      "package": "org.videolan.vlc.fel",
+      "updater_moves": true,
+      "url": "https://github.com/signde/vlc-fel-android/releases/download/v0.1.3-fc3-experimental/VLC-FEL-v0.1.3-experimental.apk",
+      "sha256": "e67be7ef6d3077bc07fbfbe4ba052f9b44f9996635de31ab54213275ec732fa2",
+      "size": 65525910
+    },
+    {
+      "name": "Kodi-Piers-FEL-v22.0-RC2-experimental.4.apk",
+      "label": "Kodi (FEL), by signde",
       "package": "org.xbmc.kodi.fel",
-      "url": "https://github.com/kushmint/ONN4k-FEL-Players/releases/download/v2026.12.23/Kodi-onn.apk",
-      "sha256": "cef8d4caf0e81b2d788de3dbe4d6f6e3fb6cf25ec3acb5f7d92eb38b62735bad",
-      "size": 77790216
+      "all_files": true,
+      "updater_moves": true,
+      "url": "https://github.com/signde/xbmc/releases/download/v22.0-fel-experimental.4/Kodi-Piers-FEL-v22.0-RC2-experimental.4.apk",
+      "sha256": "f9e1d8061d876873a1068a6c78f5f5e8fb930797843e01f9292135ef063d8270",
+      "size": 79529532
+    },
+    {
+      "name": "Felo-v0.3.0-armeabi-v7a.apk",
+      "label": "Felo (FEL player for a Silo server), by signde",
+      "package": "net.signde.felo",
+      "url": "https://github.com/signde/silo-android/releases/download/v0.3.0/Felo-v0.3.0-armeabi-v7a.apk",
+      "sha256": "d7c0fcbe4fcb36076769065989edada7225fe14fac913b3c31209b2868fb0f7f",
+      "size": 29510419
     }
   ]
 }

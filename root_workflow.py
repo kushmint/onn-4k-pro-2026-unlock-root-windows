@@ -639,13 +639,15 @@ def install_modules(device, args):
 
 
 def install_apps(device, args):
-    """Install optional FEL player apps (VLC/Kodi) by sideloading their APKs.
+    """Install onn Updater and the optional FEL player apps by sideloading their APKs.
 
-    The APKs are special FEL builds (distinct package names, so they do not clash
-    with any stock VLC/Kodi). They are downloaded at runtime from the pinned
+    The players are signde's FEL builds (distinct package names, so they do not
+    clash with any stock VLC/Kodi). The APKs are downloaded at runtime from the pinned
     GitHub release and verified by SHA-256, then installed with `adb install -r`.
     This writes nothing to firmware; the apps install like any ordinary app and
-    need no reboot. They do Dolby Vision FEL only while the onn-dvfel Magisk
+    need no reboot. Nothing is ever uninstalled: VLC/Kodi from ONN4k-FEL-Players
+    have another signing key, so Android refuses signde's build over them, and
+    onn Updater moves those with their settings. The players do Dolby Vision FEL only while the onn-dvfel Magisk
     module is active (install that separately with install-modules).
     """
     device.identify(unlocked=True)
@@ -660,7 +662,7 @@ def install_apps(device, args):
         selected = players
     cache = o.ROOT / "cache" / "fel-players"
     receipts = "\nReceipts: " + str(device.s.path)
-    installed, total = [], len(selected)
+    installed, needs_updater, newer, total = [], [], [], len(selected)
     for index, player in enumerate(selected, 1):
         print("[" + str(index) + "/" + str(total) + "] Downloading " + player["name"] +
               " (about " + str(player.get("size", 0) // (1024 * 1024)) + " MB)...", flush=True)
@@ -670,13 +672,32 @@ def install_apps(device, args):
         result = device.call("install-app-" + re.sub(r"[^A-Za-z0-9_.-]", "_", Path(player["name"]).stem),
                              "install", "-r", str(apk), timeout=300, check=False)
         output = (result.get("stdout") or "") + (result.get("stderr") or "")
+        if player.get("updater_moves") and "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in output:
+            print("[" + str(index) + "/" + str(total) + "] Kept your current version: it has another signing key. "
+                  "Open onn Updater on the onn to move it and keep its settings.", flush=True)
+            needs_updater.append(player["name"])
+            continue
+        if "INSTALL_FAILED_VERSION_DOWNGRADE" in output:
+            print("[" + str(index) + "/" + str(total) + "] Kept your current version: it is newer.", flush=True)
+            newer.append(player["name"])
+            continue
         o.require(result.get("returncode") == 0 and not result.get("timed_out") and "Success" in output,
                   "Could not install " + player["name"] + " on the onn. Inspect the saved command output." + receipts)
+        if player.get("all_files"):
+            # Kodi reads local and USB media itself, which needs Android's "all files" access.
+            access = device.shell("allow-all-files", "appops", "set", player["package"],
+                                  "MANAGE_EXTERNAL_STORAGE", "allow", check=False)
+            if access.get("returncode") != 0 or access.get("timed_out"):
+                print("Could not give " + player["package"] + " access to all files. "
+                      "Allow it in Android's settings to play local files.", flush=True)
         print("[" + str(index) + "/" + str(total) + "] Done: " + player["name"], flush=True)
         installed.append({"file": player["name"], "package": player.get("package"), "sha256": player["sha256"]})
     report = {"at": o.now(), "binding": device.binding, "firmware_written": False,
               "apps_installed": installed, "count": len(installed),
-              "next": "The FEL players appear in your apps. Dolby Vision FEL works only while the "
+              "needs_onn_updater": needs_updater, "already_newer": newer,
+              "next": ("Open onn Updater on the onn and install the players listed in needs_onn_updater there; "
+                       "it keeps their settings. " if needs_updater else "") +
+                      "The apps are listed with your other apps. Dolby Vision FEL works only while the "
                       "onn-dvfel Magisk module is installed and active."}
     o.save(device.s.path / "apps-install.json", report)
     return report
@@ -715,10 +736,10 @@ def add_parsers(sub):
                          help="A Magisk module .zip; repeatable. Defaults to every .zip in the bundle's modules folder")
     modules.add_argument("--reboot", action="store_true", help="Reboot the onn after installing so the modules load")
     apps = sub.add_parser("install-apps",
-                          help="Optional: install FEL player apps (VLC/Kodi) by sideloading their APKs")
+                          help="Optional: install onn Updater and the FEL player apps (VLC, Kodi, Felo)")
     apps.add_argument("--app", action="append",
-                      help="A FEL player APK file name (e.g. VLC-onn.apk) or package; repeatable. "
-                           "Defaults to every FEL player in this build")
+                      help="An APK file name or package (e.g. org.videolan.vlc.fel); repeatable. "
+                           "Defaults to every app in this build")
     sub.add_parser("disable-updates", help="Persist Android's automatic system-update preference as disabled")
     sub.add_parser("updates-status", help="Read the automatic system-update preference")
     sub.add_parser("enable-updates", help="Explicitly re-enable automatic system-update scheduling")

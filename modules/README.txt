@@ -24,12 +24,15 @@ Notes
   the command prints the step-by-step instructions to fix it.
 - Modules are installed with "magisk --install-module" and take effect on the
   next reboot. Nothing is written to firmware partitions.
-- The Syncler, Nuvio and Stremio modules (onn-syncler-fel-*.zip,
-  onn-nuvio-fel-*.zip, onn-stremio-fel-*.zip) need Magisk's Zygisk turned on,
+- The Syncler, Nuvio, Stremio and Plex modules (onn-syncler-fel-*.zip,
+  onn-nuvio-fel-*.zip, onn-stremio-fel-*.zip, onn-plex-fel-*.zip) need Magisk's Zygisk turned on,
   and need the onn_dvfel (Dolby Vision FEL) module installed too. To turn
   Zygisk on: open the Magisk app > Settings (gear icon) > switch on "Zygisk",
   then reboot the onn. Without Zygisk these modules do nothing.
 - Nuvio: set Nuvio's "Dolby Vision Handling" to "Off (native)".
+- The Plex module is by krishabang (https://github.com/krishabang/onn-plex-fel,
+  GPL-2.0-or-later). It is tested with Plex 10.26.0.2578 only, and the file has
+  to direct play.
 - If the onn ever fails to boot after adding a module, boot Magisk SAFE MODE
   (hold a direction/Back button on the remote during startup). Safe mode
   disables all modules so you can remove the bad one, then reboot normally.

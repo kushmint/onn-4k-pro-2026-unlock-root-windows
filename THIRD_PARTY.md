@@ -5,6 +5,15 @@ is not included in Git. Magisk is downloaded from its official GitHub release;
 its upstream license is [GPL-3.0](https://github.com/topjohnwu/Magisk/blob/master/LICENSE).
 Magisk images and APKs are excluded from this repository.
 
+`modules/onn-plex-fel-2026.12.18.1.zip` is [krishabang](https://github.com/krishabang)'s Plex module, bundled unchanged from its
+[release](https://github.com/krishabang/onn-plex-fel/releases/tag/v2026.12.18.1). It is licensed GPL-2.0-or-later;
+its source is in [krishabang/onn-plex-fel](https://github.com/krishabang/onn-plex-fel/tree/v2026.12.18.1).
+
+VLC FEL, Kodi FEL and Felo are [signde](https://github.com/signde)'s builds. They are downloaded from signde's GitHub
+releases when you choose to install them and are not included here. Their sources are in
+[vlc-fel-android](https://github.com/signde/vlc-fel-android), [xbmc](https://github.com/signde/xbmc) and
+[silo-android](https://github.com/signde/silo-android).
+
 The native helpers use Linux's TEE userspace ioctl interface and Android's
 system property interface. They implement the AVB protocol described in the
 [OP-TEE AVB header](https://github.com/OP-TEE/optee_os/blob/master/ta/avb/include/ta_avb.h).
