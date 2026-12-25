@@ -18,10 +18,11 @@ from guide_core import RootAccessUnavailable  # noqa: E402
 
 class FakeUI:
     def __init__(self, answers):
-        self.answers, self.pages, self.said = list(answers), [], []
+        self.answers, self.pages, self.texts, self.said = list(answers), [], [], []
 
     def page(self, title, text=""):
         self.pages.append(title)
+        self.texts.append(text)
 
     def ask(self, prompt):
         return self.answers.pop(0)
@@ -73,11 +74,21 @@ class OfferTests(unittest.TestCase):
     def bundled(self):
         return [p.name for p in sorted((o.ROOT / "modules").glob("*.zip"))]
 
-    def test_all_six_bundled_modules_are_offered(self):
+    def test_all_seven_bundled_modules_are_offered(self):
         names = self.bundled()
         for prefix in ("onn-dvfel-magisk-", "onn-lossless-passthrough-", "onn-nuvio-fel-",
-                       "onn-stremio-fel-", "onn-syncler-fel-", "onn-plex-fel-"):
+                       "onn-stremio-fel-", "onn-syncler-fel-", "onn-plex-fel-", "ONN-4k-PowerMenu-"):
             self.assertTrue(any(n.startswith(prefix) for n in names), prefix)
+
+    def test_power_menu_warning_is_shown_only_with_the_power_menu(self):
+        names = self.bundled()
+        menu = next(i for i, n in enumerate(names, 1) if "PowerMenu" in n)
+        other = next(i for i, n in enumerate(names, 1) if "PowerMenu" not in n)
+        for pick, warned in ((menu, True), (other, False)):
+            calls, ui, backend = self.modules([str(pick)])
+            self.assertIn("unplug it", ui.texts[0])
+            self.assertEqual(ui.pages[-1], "Modules installed")
+            self.assertEqual("unplug it" in ui.texts[-1], warned)
 
     def test_updater_and_fel_players_are_pinned(self):
         owners = {"com.kushmint.onnupdater": "kushmint", "org.videolan.vlc.fel": "signde",

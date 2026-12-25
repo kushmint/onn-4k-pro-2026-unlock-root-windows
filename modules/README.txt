@@ -33,6 +33,10 @@ Notes
 - The Plex module is by krishabang (https://github.com/krishabang/onn-plex-fel,
   GPL-2.0-or-later). It is tested with Plex 10.26.0.2578 only, and the file has
   to direct play.
+- The power menu (ONN-4k-PowerMenu-*.zip) makes holding the remote's power button
+  show Android's Power off / Restart menu. A short press still sleeps the onn. It
+  needs no Zygisk and no Dolby Vision FEL module. CAREFUL: after "Power off" the
+  remote can't wake the onn. You have to unplug it and plug it back in.
 - If the onn ever fails to boot after adding a module, boot Magisk SAFE MODE
   (hold a direction/Back button on the remote during startup). Safe mode
   disables all modules so you can remove the bad one, then reboot normally.

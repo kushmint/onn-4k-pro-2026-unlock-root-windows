@@ -568,6 +568,14 @@ def cleanup_root(device, args):
             "stock_backup_on_device": directory + "/boot.img.gz"}
 
 
+def power_menu_warning(names):
+    """The warning to show when the bundled power menu module is among these files."""
+    if not any("powermenu" in name.lower() for name in names):
+        return ""
+    return ("Power menu: holding the remote's power button shows Power off / Restart. After Power off "
+            "the remote can't wake the onn: unplug it and plug it back in.")
+
+
 def install_modules(device, args):
     """Install optional Magisk modules (e.g. audio, Dolby Vision) after root.
 
@@ -631,6 +639,9 @@ def install_modules(device, args):
               "next": "Reboot the onn once so the new modules load. If it does not boot normally, "
                       "hold the remote's direction/Back button during boot to enter Magisk safe mode, "
                       "which disables all modules so you can remove the bad one."}
+    warning = power_menu_warning(item["file"] for item in installed)
+    if warning:
+        report["warning"] = warning
     o.save(device.s.path / "modules-install.json", report)
     if getattr(args, "reboot", False):
         device.shell("reboot-after-modules", "su", "-c", "svc power reboot", check=False, timeout=20)

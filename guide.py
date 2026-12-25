@@ -261,11 +261,12 @@ def offer_modules(backend, ui, record):
     zips = sorted(p for p in folder.glob("*.zip")) if folder.is_dir() else []
     if not zips:
         return
+    warning = flow.power_menu_warning(z.name for z in zips)
     while True:
         listing = "\n".join("  " + str(i) + ". " + z.name for i, z in enumerate(zips, 1))
         ui.page("Install your modules (optional)",
                 "Your onn is rooted. Choose which Magisk modules to install now:\n"
-                + listing +
+                + listing + ("\n\n" + warning if warning else "") +
                 "\n\nInstall all, or just the ones you want (for example only audio, or only Dolby Vision).\n"
                 "These only add files under /data/adb/modules; they do not touch firmware. A bad module\n"
                 "can be disabled by booting Magisk safe mode (hold the remote's Back or a direction button\n"
@@ -305,9 +306,11 @@ def offer_modules(backend, ui, record):
         ui.page("Module install did not finish", str(error) +
                 "\n\nYour root is unaffected. Try again later with:  run_onn2026.bat install-modules --reboot")
         return
+    warning = flow.power_menu_warning(item["file"] for item in report["modules_installed"])
     ui.page("Modules installed",
             "Installed " + str(report["count"]) + " module(s):\n"
             + "\n".join("  - " + item["file"] for item in report["modules_installed"]) +
+            ("\n\n" + warning if warning else "") +
             "\n\nThe onn is restarting to load them. If it does not start normally, hold the remote's\n"
             "Back or a direction button during start-up to enter Magisk safe mode, which disables all\n"
             "modules so a bad one can be removed.")

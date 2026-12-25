@@ -37,13 +37,18 @@ Once root is verified, the guide offers two optional extras before it finishes:
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio)),
      bundled version **v2.3** (7.1 DTS-HD MA and DTS:X now bitstream in ExoPlayer apps such as Nuvio and Just Player)
-   - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule))
+   - **Syncler DV FEL** ([ONN4k-SynclerPatchModule](https://github.com/kushmint/ONN4k-SynclerPatchModule)),
+     bundled version **2026.12.24.1** (with Syncler's *Enable auto refresh rate* on, 24 fps
+     FEL titles switch the display to 23.976 Hz soon after they start)
    - **Nuvio DV FEL** ([ONN4k-NuvioPatchModule](https://github.com/kushmint/ONN4k-NuvioPatchModule)). In Nuvio, set
      *Dolby Vision Handling* to *Off (native)*.
    - **Stremio DV FEL** ([ONN4k-StremioPatchModule](https://github.com/kushmint/ONN4k-StremioPatchModule))
    - **Plex DV FEL** by **[krishabang](https://github.com/krishabang)**
      ([onn-plex-fel](https://github.com/krishabang/onn-plex-fel)), bundled version **2026.12.18.1**. Its author tested it with
      Plex 10.26.0.2578 only; I haven't tested it. It loads only into Plex. The file has to direct play: a server transcode removes the FEL layer.
+   - **Power menu** ([ONN-4k-PowerMenu](https://github.com/kushmint/ONN-4k-PowerMenu)), bundled version **v2.0**: hold the
+     remote's power button for Android's Power off / Restart menu. A short press still sleeps the onn. It doesn't need Zygisk or
+     the Dolby Vision FEL module. **After Power off the remote can't wake the onn: you have to unplug it and plug it back in.**
 
    The Syncler, Nuvio, Stremio and Plex modules play Dolby Vision FEL in each app's built-in player. They need **Zygisk**
    turned on in Magisk's settings and the Dolby Vision FEL module installed.
@@ -568,6 +573,11 @@ installation. See the [recovery limitations](docs/RECOVERY.md).
 - **Added: Plex DV FEL module 2026.12.18.1** by [krishabang](https://github.com/krishabang/onn-plex-fel). Needs Zygisk and the
   Dolby Vision FEL module.
 - `install-apps` never uninstalls anything. It leaves a player alone if it has another signing key or is already newer.
+- **Added: Power menu module v2.0** ([ONN-4k-PowerMenu](https://github.com/kushmint/ONN-4k-PowerMenu)): hold the remote's power
+  button for Power off / Restart. After Power off the remote can't wake the onn: unplug it and plug it back in.
+- **Updated: Syncler DV FEL module 2026.11.26.2 → 2026.12.24.1**
+  ([release](https://github.com/kushmint/ONN4k-SynclerPatchModule/releases/tag/v2026.12.24.1)): 24 fps FEL titles switch the
+  display to 23.976 Hz soon after they start, only with Syncler's *Enable auto refresh rate* setting on.
 
 ### 2026-12-23
 
