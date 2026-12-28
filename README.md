@@ -32,7 +32,7 @@ Once root is verified, the guide offers two optional extras before it finishes:
 2. **Magisk modules** bundled in `modules/`. Pick all of them or just the ones you want; the onn
    restarts to load them.
    - **Dolby Vision FEL** ([ONN4k-Dolby-Vision-FEL](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL)),
-     bundled version **2026.12.27.1** (new look for its settings app, no more green flashes in FEL videos at 60 Hz, no black screen after leaving
+     bundled version **2026.12.28.1** (a Dolby Vision TV no longer stays on LLDV after a wake, new look for its settings app, no more green flashes in FEL videos at 60 Hz, no black screen after leaving
      a player, *Off* fixed, *Stock DV* check with a one-press fix, *Save bug report*)
    - **Lossless audio passthrough**, TrueHD/Atmos and DTS-HD MA
      ([ONN4k-Lossless-Audio](https://github.com/kushmint/ONN4k-Lossless-Audio)),
@@ -559,6 +559,13 @@ Passing the tests does not guarantee bug-free behavior or recovery from a failed
 installation. See the [recovery limitations](docs/RECOVERY.md).
 
 ## Changelog
+
+### 2026-12-28
+
+- **Updated: Dolby Vision FEL module 2026.12.27.1 → 2026.12.28.1** (release v2026.12.28.1)
+  ([release](https://github.com/kushmint/ONN4k-Dolby-Vision-FEL/releases/tag/v2026.12.28.1)): a Dolby Vision TV could
+  stay on LLDV after a wake until a reboot, and its settings app now shows the installed release. Already rooted? Update it
+  with onn Updater, run `run_onn2026.bat install-modules` again, or install the module zip in the Magisk app. Your settings are kept.
 
 ### 2026-12-27
 
