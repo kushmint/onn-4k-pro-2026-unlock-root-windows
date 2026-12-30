@@ -7,6 +7,51 @@
 > For the full background, measured results and Linux instructions, see the
 > [Linux original](https://github.com/kushmint/onn-4k-pro-2026-unlock-root).
 
+## What it does, step by step
+
+`run_onn2026.bat` runs the whole unlock-to-root flow for you and checks every step. In order:
+
+1. **Connect and accept the risks.** You turn on Developer mode + USB/Wireless debugging on the onn,
+   enter its IP, and accept the warning (unlocking factory-resets the box and can permanently brick it).
+2. **Check the computer and the onn.** Confirms your PC has the tools and free space, and reads the
+   onn's firmware, free space and lock state.
+3. **Unlock the bootloader.** Unlocks the onn once. This **requires a factory reset**: the onn reboots
+   into Android Recovery, where you complete a *Factory data reset* (using the small physical button on
+   **top** of the box — the remote usually does not work in recovery).
+4. **Set Android back up.** After the wipe you finish the fresh Android setup, reconnect to the network,
+   and turn Developer mode + both debugging switches back on.
+5. **Download and build.** Downloads the matching stock firmware and Magisk 30.7, then builds two
+   temporary **DSU** (Dynamic System Update) images on your PC.
+6. **First DSU boot — test.** Installs the first DSU image and boots it once as a *test* to confirm
+   temporary Android starts. No root is installed here — you just confirm you see the setup screen
+   (do not sign in).
+7. **Power-cycle back.** You unplug the onn's power and plug it back in to return to your normal
+   Android, which the guide then verifies.
+8. **Second DSU boot — root installer.** Installs the second DSU image and boots into it. You do a
+   minimal manual setup (pair the remote, connect Wi-Fi/Ethernet) and **stop at the Google sign-in
+   screen** — do not sign in.
+9. **Install permanent root.** After your final confirmation, it backs up the original image, flashes
+   the patched image once, verifies it, and reboots the onn into your normal Android.
+10. **Finish Magisk setup.** On the onn, open Magisk; accept its *"Requires additional setup"* and let
+    it reboot; then set **Superuser access → Apps and ADB**. (Do not let Magisk update itself — keep
+    30.7; a newer version changes these screens.)
+11. **Verify root.** The PC asks the onn for root and a *Superuser Request* for **Shell** pops up on
+    the TV — choose **Grant** (it disappears after a few seconds). The guide then confirms permanent root.
+12. **Clean up.** Removes the temporary DSU system and turns off automatic system updates to protect
+    the setup.
+13. **Optional extras.** Offers optional apps and Magisk modules (installing modules reboots the onn
+    to load them). The most useful are:
+    - **onn Updater** — installs and updates the players and modules from the onn itself.
+    - **Dolby Vision FEL** module — proper Dolby Vision (FEL) output.
+    - **Lossless audio passthrough** module — TrueHD/Atmos and DTS-HD MA bitstream.
+
+    It also offers FEL media players (VLC/Kodi/Felo), per-app DV FEL modules (Syncler, Nuvio,
+    Stremio, Plex), a power menu and a task switcher — see the full list below.
+
+At the end the onn is unlocked, permanently rooted with Magisk 30.7, and back on normal Android. If any
+step stops, nothing destructive is repeated — you can fix the problem and re-run, and the guide resumes
+from where it left off.
+
 ## Windows quick start
 
 Download **`onn2026-windows.zip`** from the
@@ -49,6 +94,10 @@ Once root is verified, the guide offers two optional extras before it finishes:
    - **Power menu** ([ONN-4k-PowerMenu](https://github.com/kushmint/ONN-4k-PowerMenu)), bundled version **v2.0**: hold the
      remote's power button for Android's Power off / Restart menu. A short press still sleeps the onn. It doesn't need Zygisk or
      the Dolby Vision FEL module. **After Power off the remote can't wake the onn: you have to unplug it and plug it back in.**
+   - **Task switcher** ([ONN4k-Task-Switcher](https://github.com/kushmint/ONN4k-Task-Switcher)), bundled version **v1.3**:
+     double-press the remote's Home button for a list of running apps — switch to one, close one, or close them all. One press
+     still goes Home, and holding Home still opens Google TV's side panel. It doesn't need Zygisk. **Another app that uses the
+     Home button (such as TV Recents) will clash with it — remove or disable that first.**
 
    The Syncler, Nuvio, Stremio and Plex modules play Dolby Vision FEL in each app's built-in player. They need **Zygisk**
    turned on in Magisk's settings and the Dolby Vision FEL module installed.
@@ -421,7 +470,7 @@ the full list. Do not mix manual mutations into an active guide.
 
 `build-offline-dsu` prepares the temporary Android images on your computer.
 Build time depends on CPU and storage speed. This step now shows its current
-stage and compression progress and has a **15-minute overall limit**. A tool
+stage and compression progress and has a **20-minute overall limit**. A tool
 failure stops it immediately. Reaching the limit or pressing Ctrl-C stops the
 build and its tools and preserves the logs.
 
@@ -650,7 +699,7 @@ installation. See the [recovery limitations](docs/RECOVERY.md).
   (erofs-utils 1.8.10) deadlocked in its multithreaded `--tar` + lz4hc compression
   path when it defaulted to one worker per CPU core (for example 16 workers on a
   16-core PC). The step stalled with no CPU use and a 0-byte `mkfs.log` until the
-  15-minute limit tripped. The builder now passes `mkfs.erofs --workers=1`, forcing
+  20-minute limit tripped. The builder now passes `mkfs.erofs --workers=1`, forcing
   single-threaded packing, which sidesteps the deadlock. **The packed image is
   byte-identical** — only the hang is removed — so there is no change to device-side
   behaviour or any safety check. Single-core PCs were never affected. Files:

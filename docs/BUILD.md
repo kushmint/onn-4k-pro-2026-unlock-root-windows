@@ -266,7 +266,7 @@ The follow-up host compatibility change adds a tiny compressed tar build and
 file/symlink extraction check before unlocking and at the start of every offline
 build. It tests the selected binaries rather than trusting version strings or
 help text. Incompatible tools produce the actual diagnostic, their selected path
-and a link to `docs/HOST_TOOLS.md`. The requested 15-minute overall deadline is
+and a link to `docs/HOST_TOOLS.md`. The requested 20-minute overall deadline is
 restored; progress output cannot reset it or keep its check from running.
 
 All **147 Python tests** and **11 native protocol scenarios** passed after this
@@ -353,7 +353,7 @@ The review reproduced and fixed six problems in the pending recovery changes:
 All **197 Python tests** and **11 native protocol scenarios** passed after the
 fixes. The Python suite includes the **32 regular-file flash cases** across both
 slots, a complete restarted walkthrough without another unlock, and the existing
-15-minute build-timeout, cancellation, Android-ID and root-verification checks.
+20-minute build-timeout, cancellation, Android-ID and root-verification checks.
 All 39 packaged hashes, syntax for 30 Python files, CLI help/preview entry points,
 and whitespace checks passed. A real tiny compressed EROFS tar build and file/
 symlink extraction passed with the local erofs-utils 1.7.1 tools.

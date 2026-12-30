@@ -174,7 +174,7 @@ def build_matches(device, build):
 def build_dsu(device, args):
     device.identify(unlocked=True)
     o.verify_files()
-    print("Preparing the temporary Android systems on this computer (15-minute build limit). "
+    print("Preparing the temporary Android systems on this computer (20-minute build limit). "
           "Ctrl-C stops the build; the guide can resume it.", flush=True)
     cache = o.ROOT / "cache"
     ota = o.download(o.PROFILE["ota_url"], cache / "jarvis2-15640252-full-ota.zip",

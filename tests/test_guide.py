@@ -128,9 +128,9 @@ class GuideTests(unittest.TestCase):
         self.guide.run()
         messages = "\n".join(self.messages)
         self.assertIn("FIRST DSU boot is a test", messages)
-        self.assertIn("Root is not installed during this test", messages)
+        self.assertIn("No root is installed on this boot", messages)
         self.assertIn("SECOND temporary boot is the root installation system", messages)
-        self.assertIn("Debugging access for this computer is already prepared", messages)
+        self.assertIn("debugging access is already built into this temporary image", messages)
         self.assertIn("Ethernet or Wi-Fi", messages)
         self.assertNotIn("Developer options and debugging may be off again", messages)
 
@@ -323,7 +323,7 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(self.backend.count("cleanup"), 0)
         messages = "\n".join(self.messages)
         self.assertIn("Settings > Apps > See all apps > Magisk > Open", messages)
-        self.assertIn("Stay at the TV with its remote", messages)
+        self.assertIn("be at the TV with its remote", messages)
         self.assertIn("Superuser", messages)
         self.ui.read = self.answer
         self.resume().run()

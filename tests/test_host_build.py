@@ -50,7 +50,7 @@ class HostBuildTests(unittest.TestCase):
         result = host_build.run(self.session, "build-offline-dsu", [sys.executable, "-u", "-c", code], emit)
         self.assertEqual(messages, ["First stage", "Second stage"])
         self.assertEqual(result["returncode"], 0)
-        self.assertEqual(result["timeout_seconds"], 900)
+        self.assertEqual(result["timeout_seconds"], 1200)
         self.assertFalse(result["timed_out"])
         self.assertIn("private_build_receipt", Path(result["output_log"]).read_text())
         self.assertEqual(json.loads((self.session.path / "001-build-offline-dsu.json").read_text()), result)

@@ -37,6 +37,11 @@ Notes
   show Android's Power off / Restart menu. A short press still sleeps the onn. It
   needs no Zygisk and no Dolby Vision FEL module. CAREFUL: after "Power off" the
   remote can't wake the onn. You have to unplug it and plug it back in.
+- The task switcher (onn-task-switcher-*.zip): double-press the remote's Home button
+  for a list of running apps - switch to one, close one, or close them all. One press
+  still goes Home; holding Home still opens Google TV's side panel. Needs no Zygisk.
+  CAREFUL: another app that uses the Home button (such as TV Recents) will clash with
+  it - remove or disable that one first.
 - If the onn ever fails to boot after adding a module, boot Magisk SAFE MODE
   (hold a direction/Back button on the remote during startup). Safe mode
   disables all modules so you can remove the bad one, then reboot normally.

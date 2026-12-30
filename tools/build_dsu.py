@@ -52,7 +52,7 @@ def command(argv, log, description):
     progress(description + "...")
     with Path(log).open("x") as stream:
         try:
-            # The supervising runner enforces the overall 15-minute deadline
+            # The supervising runner enforces the overall 20-minute deadline
             # and stops this process group on timeout or cancellation.
             subprocess.run([str(v) for v in argv], check=True, stdout=stream,
                            stderr=subprocess.STDOUT)
@@ -117,6 +117,10 @@ def build(args):
               "Unexpected Android ADB public-key encoding")
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
+    # Keep every host tool's scratch on the roomy work volume (the drive the
+    # caller runs from), not the system temp, which may be on a full/tiny C:.
+    # See erofs_tools.check_erofs_tools for the diskbuf rationale.
+    os.environ["TMPDIR"] = out.as_posix()
     roots = {}
     for name, pin in o.PROFILE["dsu_partitions"].items():
         progress("Checking the stock " + name + " image...")

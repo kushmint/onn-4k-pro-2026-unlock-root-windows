@@ -19,7 +19,7 @@ import root_workflow as flow
 from tools.erofs_tools import check_erofs_tools
 from guide_core import (Guide as CoreGuide, Paused, UI, TemporarySystemPresent, RootAccessUnavailable, accepted,
                         initial_state, validate_state, working, PREVIEW, RISK_TEXT, RISK_VERSION,
-                        show_debugging_setup, ask_device_name, confirm_device, show_stopped)
+                        show_debugging_setup, ask_device_name, confirm_device, show_stopped, PAGE_TITLES, now)
 
 
 class HostStore:
@@ -55,10 +55,31 @@ def find_ndk(explicit=None):
     return next((Path(p) for p in candidates if p and (Path(p) / "source.properties").is_file()), None)
 
 
+ARM_EMULATION_WARNING = (
+    "============================================================\n"
+    "  EXPERIMENTAL: Windows on ARM (Snapdragon / Copilot+) detected\n"
+    "============================================================\n"
+    "This tool and its helpers are x86-64 and are running under Windows'\n"
+    "built-in x64 emulation. It will be slower, and the full unlock-to-root\n"
+    "flow has NOT been tested on an ARM computer. Unlocking and flashing can\n"
+    "permanently brick the onn. If anything looks wrong, stop and run this on\n"
+    "an Intel/AMD PC instead. Continuing is at your own risk.")
+
+
 def host_setup(args, ui):
     is_windows = sys.platform == "win32"
-    o.require(platform.system() in ("Linux", "Windows") and platform.machine() in ("x86_64", "AMD64"),
-              "This release needs an x86-64 Linux or Windows computer.")
+    machine = platform.machine()
+    native_x86_64 = machine in ("x86_64", "AMD64")
+    # Windows on ARM (Snapdragon/Copilot+) runs the bundled x86-64 Python and the
+    # x86-64 helpers under the OS x64 emulator. Reaching this line already proves the
+    # emulator works, because this interpreter is itself that emulated x86-64 build,
+    # so allow it with a warning rather than rejecting the whole machine.
+    windows_on_arm = is_windows and machine in ("ARM64", "aarch64")
+    o.require(platform.system() in ("Linux", "Windows") and (native_x86_64 or windows_on_arm),
+              "This release needs an Intel/AMD (x86-64) computer. This one reports '" + machine +
+              "'. On an ARM/Snapdragon Linux machine, use an Intel or AMD Windows/Linux PC instead.")
+    if windows_on_arm and not native_x86_64 and ui is not None:
+        ui.say("\n" + ARM_EMULATION_WARNING + "\n")
     # Windows has no iproute2; connection.scan enumerates local subnets natively there.
     required = (args.mkfs_erofs, args.fsck_erofs, args.secilc) if is_windows \
         else ("ip", args.mkfs_erofs, args.fsck_erofs, args.secilc)
@@ -67,7 +88,11 @@ def host_setup(args, ui):
                     if is_windows else
                     ". On Debian/Ubuntu: sudo apt-get install adb iproute2 erofs-utils secilc")
     o.require(not missing, "Install these computer tools before continuing: " + ", ".join(missing) + install_hint)
-    check_erofs_tools(args.mkfs_erofs, args.fsck_erofs)
+    # Check free space before the EROFS probe: on a full disk the probe fails with a cryptic
+    # ENOSPC, so surface the clear space message first. (work already exists by this point.)
+    for path in (o.ROOT, args.work):
+        o.require(shutil.disk_usage(path).free >= 12 * 1024 ** 3, "Free at least 12 GiB on the computer before continuing")
+    check_erofs_tools(args.mkfs_erofs, args.fsck_erofs, args.work)
     ndk = find_ndk(args.ndk)
     if ndk is None:
         ui.page("Find the Android build tools", "The Android build tools (NDK " + o.PROFILE["ndk_version"] +
@@ -88,8 +113,6 @@ def host_setup(args, ui):
     o.require(len(contents.splitlines()) == 1 and b"PRIVATE" not in contents and
               len(base64.b64decode(contents.split()[0], validate=True)) == 524,
               "Use this computer's ADB public key (adbkey.pub), never its private key")
-    for path in (o.ROOT, args.work):
-        o.require(shutil.disk_usage(path).free >= 12 * 1024 ** 3, "Free at least 12 GiB on the computer before continuing")
     return {"ndk": str(ndk.resolve()), "adb_public_key": str(key), "mkfs_erofs": args.mkfs_erofs,
             "fsck_erofs": args.fsck_erofs, "secilc": args.secilc}
 
@@ -225,8 +248,8 @@ def select_connection(args, ui):
                 return Path(rows[int(choice) - 1]["connection_file"])
             ui.say("Choose one of the listed numbers, N, or q.")
     show_debugging_setup(ui)
-    ui.page("Connect your onn", "Find the onn's IP address in its network settings.")
-    target = args.target or ui.ask("Enter the onn's IP address from its network settings, or q to leave: ")
+    ui.page("Connect your onn", "Find the onn's IP address under Settings > Network & Internet - select your network to see it.")
+    target = args.target or ui.ask("Enter the onn's IP address, or q to leave: ")
     session = o.Session(args.work, "guide-select")
     while True:
         try:
@@ -267,10 +290,10 @@ def offer_modules(backend, ui, record):
         ui.page("Install your modules (optional)",
                 "Your onn is rooted. Choose which Magisk modules to install now:\n"
                 + listing + ("\n\n" + warning if warning else "") +
-                "\n\nInstall all, or just the ones you want (for example only audio, or only Dolby Vision).\n"
-                "These only add files under /data/adb/modules; they do not touch firmware. A bad module\n"
-                "can be disabled by booting Magisk safe mode (hold the remote's Back or a direction button\n"
-                "during start-up). You can also install any time later with:  run_onn2026.bat install-modules")
+                "\n\nInstall all, or just the ones you want (for example only audio, or only Dolby Vision).\n\n"
+                "Modules only add files under /data/adb/modules - they do not touch firmware. If a module\n"
+                "causes trouble, boot Magisk safe mode (hold the remote's Back or a direction button during\n"
+                "start-up) to disable all modules. You can also install any time later with:  run_onn2026.bat install-modules")
         answer = ui.ask("Enter the number(s) to install (e.g. 1  or  1 2), A for all, or just Enter to skip: ").strip().lower()
         if answer == "":
             ui.say("Skipped. Install any later with:  run_onn2026.bat install-modules "
@@ -330,14 +353,15 @@ def offer_apps(backend, ui):
         listing = "\n".join("  " + str(i) + ". " + p["name"] + "  (" + p.get("label", p["name"]) + ")"
                             for i, p in enumerate(players, 1))
         ui.page("Install onn Updater and FEL players (optional)",
-                "onn Updater installs and updates the players and modules later, on the onn itself. The\n"
-                "players are signde's Dolby Vision FEL builds and sit alongside any stock VLC/Kodi.\n"
+                "These are optional extras - none of this touches your root or firmware.\n\n"
+                "  - onn Updater: installs and updates the players and modules later, from the onn itself.\n"
+                "  - FEL players: signde's Dolby Vision builds; they sit alongside any stock VLC/Kodi.\n\n"
                 "Each is downloaded from its GitHub release and verified by hash.\n"
                 "Choose which to install now:\n"
                 + listing +
-                "\n\nInstalling needs internet (up to about 75 MB each). For Dolby Vision FEL the players also\n"
-                "need the onn-dvfel Magisk module active (offered on the next screen). You can install\n"
-                "these apps any time later with:  run_onn2026.bat install-apps")
+                "\n\nInstalling needs internet (up to about 75 MB each). Dolby Vision FEL also needs the onn-dvfel\n"
+                "Magisk module active (offered on the next screen). You can install these any time later with:\n"
+                "  run_onn2026.bat install-apps")
         answer = ui.ask("Enter the number(s) to install (e.g. 1  or  1 2), A for all, or just Enter to skip: ").strip().lower()
         if answer == "":
             ui.say("Skipped. Install them any time later with:  run_onn2026.bat install-apps")
@@ -382,6 +406,56 @@ def offer_apps(backend, ui):
             "while the onn-dvfel Magisk module is installed and active.")
 
 
+def stop_report(path, error):
+    """Record a shareable failure file and build the on-screen "send me this" block.
+
+    Before, a stop printed only the error text and pointed at guide.json, and on a
+    host-check failure no result file was ever written (the receipt is saved only on
+    success), so the attempt folders people were told to send were empty. This writes
+    guide-error.json next to the saved guide with the failing step, the error and the
+    computer's OS/architecture, and returns a short block naming exactly what to send.
+    """
+    environment = {
+        "os": platform.system(),
+        "os_release": platform.release(),
+        "machine": platform.machine(),
+        "python_version": platform.python_version(),
+        "python_bits": "64-bit" if sys.maxsize > 2 ** 32 else "32-bit",
+    }
+    phase = name = error_file = None
+    if path:
+        binding = None
+        try:
+            state = json.loads(Path(path).read_text())
+            phase, name, binding = state.get("phase"), state.get("name"), state.get("binding")
+        except (OSError, ValueError):
+            pass
+        try:
+            error_file = Path(path).parent / "guide-error.json"
+            error_file.write_text(json.dumps({
+                "schema": "onn26-guide-error-v1", "at": now(),
+                "phase": phase, "step": PAGE_TITLES.get(phase, phase), "name": name, "binding": binding,
+                "error_type": type(error).__name__, "error": str(error), "environment": environment,
+            }, indent=2, sort_keys=True))
+        except OSError:
+            error_file = None
+    lines = []
+    if phase:
+        lines.append("Where it stopped:  " + str(PAGE_TITLES.get(phase, phase)) + "  (step: " + str(phase) + ")")
+    lines.append("Your computer:     " + environment["os"] + " " + environment["os_release"] +
+                 " / " + environment["machine"] + " / " + environment["python_bits"] + " Python")
+    lines.append("")
+    lines.append("To get help, send this to whoever is helping you:")
+    if error_file:
+        lines.append("  1. " + str(error_file) + "   <- what failed, on what computer")
+        lines.append("  2. " + str(path) + "   <- your saved progress")
+    elif path:
+        lines.append("  - " + str(path) + "   <- your saved progress")
+    else:
+        lines.append("  - Copy the message above; no file was saved yet.")
+    return "\n".join(lines)
+
+
 def start(args, ui=None):
     ui = ui or UI()
     if args.preview:
@@ -395,7 +469,10 @@ def start(args, ui=None):
         args.work = args.work.resolve()
         args.work.mkdir(parents=True, exist_ok=True)
         with o.operation_lock(args.work):
-            ui.page("Get started", "This will run the commands and keep track of the files. Keep the TV where you can see it.")
+            ui.page("Get started", "This walks you through unlocking and rooting your onn, one step at a time, and keeps\n"
+                    "track of the files and your progress.\n"
+                    "Keep the TV and its remote within reach - you'll go back and forth between this window and the TV.\n"
+                    "Don't close this window until it says setup is complete.")
             selected = select_connection(args, ui)
             record = connection.load(selected)
             directory = args.work / "devices" / hashlib.sha256(record["binding"]["ro.serialno"].encode()).hexdigest()
@@ -444,9 +521,9 @@ def start(args, ui=None):
             ui.say("Saved progress: " + str(path))
         return 0
     except (o.Stop, OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
-        ui.page("Stopped before the next step", "No failed action will be automatically repeated.\n" + str(error))
-        if path:
-            ui.say("Keep your saved progress and receipts: " + str(path))
+        ui.page("Stopped before the next step",
+                "No failed action will be automatically repeated.\n\nWhat went wrong:\n  " + str(error))
+        ui.say(stop_report(path, error))
         return 2
 
 

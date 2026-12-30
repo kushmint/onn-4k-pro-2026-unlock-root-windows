@@ -61,10 +61,12 @@ class ErofsToolTests(unittest.TestCase):
         self.assertFalse(marker.exists())
 
     def test_guide_rejects_incompatible_tools_during_host_setup(self):
-        args = SimpleNamespace(mkfs_erofs="mkfs.erofs", fsck_erofs="fsck.erofs", secilc="secilc")
+        args = SimpleNamespace(mkfs_erofs="mkfs.erofs", fsck_erofs="fsck.erofs", secilc="secilc", work=self.folder)
         with patch.object(guide.platform, "system", return_value="Linux"), \
              patch.object(guide.platform, "machine", return_value="x86_64"), \
              patch.object(guide.shutil, "which", return_value="/fixture/tool"), \
+             patch.object(guide.shutil, "disk_usage",
+                          return_value=SimpleNamespace(total=0, used=0, free=20 * 1024 ** 3)), \
              patch.object(guide, "check_erofs_tools", side_effect=o.Stop("incompatible EROFS tools")):
             # No NDK selection or other setup may be attempted after this fails.
             with self.assertRaisesRegex(o.Stop, "incompatible EROFS tools"):

@@ -8,7 +8,7 @@ import time
 import onn2026 as o
 
 PROGRESS_PREFIX = "[build] "
-BUILD_TIMEOUT_SECONDS = 15 * 60
+BUILD_TIMEOUT_SECONDS = 20 * 60
 CANCEL_GRACE_SECONDS = 2
 OUTPUT_TAIL_BYTES = 65536
 
@@ -51,7 +51,7 @@ def stop_process_group(process):
 def run(session, label, argv, emit=None):
     """Run one host-only build with live progress, logs and Ctrl-C cleanup.
 
-    The entire build has a 15-minute wall-clock limit. This runner is only used
+    The entire build has a 20-minute wall-clock limit. This runner is only used
     for local DSU building; ADB, unlock, flash and reboot timeouts are unchanged.
     """
     if emit is None:

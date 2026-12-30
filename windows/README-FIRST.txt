@@ -5,6 +5,38 @@ WHAT THIS IS
   A guided tool that unlocks and roots the 2026 onn 4K Pro (jarvis2 / jarvis2_row)
   over your network - no USB cable needed. Everything it needs is in this folder.
 
+WHAT IT DOES (THE STEPS)
+  The guide runs this whole flow for you and checks each step:
+   1. You enable debugging on the onn and accept the risks.
+   2. It checks your PC and the onn.
+   3. It unlocks the bootloader - this forces a FACTORY RESET that you finish in
+      the onn's recovery screen (use the small physical button on TOP of the box;
+      the remote usually does not work there).
+   4. You set Android back up and turn debugging back on.
+   5. It downloads the matching firmware + Magisk 30.7 and builds two temporary
+      (DSU) system images on your PC.
+   6. FIRST DSU boot - a TEST: the onn boots the temporary system once so you can
+      confirm it starts. No root yet; do not sign in.
+   7. You pull the onn's power and plug it back in to return to normal Android.
+   8. SECOND DSU boot - the ROOT INSTALLER: do the minimal manual setup, connect
+      Wi-Fi/Ethernet, and STOP at the Google sign-in screen (do not sign in).
+   9. It installs permanent root (backup, flash, verify) and reboots the onn.
+  10. You finish Magisk setup: open Magisk, accept "Requires additional setup" and
+      let it reboot, then set Superuser access to "Apps and ADB". Do NOT update the
+      Magisk app - keep 30.7.
+  11. It verifies root: choose "Grant" on the Shell request that pops up on the TV
+      (it disappears after a few seconds, so be ready).
+  12. It removes the temporary system and turns off automatic system updates.
+  13. Optional: install apps and Magisk modules; the onn reboots to load them.
+      The most useful are onn Updater (installs/updates everything from the onn
+      itself), the Dolby Vision FEL module, and the lossless audio passthrough
+      module (TrueHD/Atmos, DTS-HD MA). It also offers FEL players (VLC/Kodi/Felo),
+      per-app DV FEL modules (Syncler, Nuvio, Stremio, Plex), a power menu and a
+      task switcher (double-press Home for running apps).
+
+  Done - the onn is unlocked and permanently rooted with Magisk 30.7. If a step
+  stops, nothing destructive repeats: fix it and re-run, and the guide resumes.
+
 BEFORE YOU START - READ THIS
   * Unlocking FACTORY-RESETS the onn: it erases all apps, accounts and settings.
   * Unlocking or rooting CAN BRICK the device permanently. There is no proven

@@ -41,14 +41,14 @@ RISK_TEXT = (
     "Continue only if you accept the factory reset, data loss and possibility of a permanently unusable onn."
 )
 DEBUGGING_SETUP = (
-    "Use the TV remote to enable all three settings:\n\n"
+    "Use the TV remote to turn on Developer mode and two debugging switches:\n\n"
     "1. Open Settings > System > About.\n"
-    "2. Select Android TV OS build (or Build) seven times to enable Developer mode.\n"
-    "3. Return to System > Developer options and leave Developer options on.\n"
+    "2. Select 'Android TV OS build' (or 'Build') seven times, until it says Developer mode is on.\n"
+    "3. Go back to Settings > System > Developer options and leave Developer options on.\n"
     "4. Turn on USB debugging.\n"
-    "5. Turn on Wi-Fi debugging (sometimes named Network or Wireless debugging).\n\n"
+    "5. Turn on Wireless debugging (sometimes called Network or Wi-Fi debugging).\n\n"
     "Keep the onn and this computer on the same network.\n"
-    "When the TV asks, allow this computer's debugging connection."
+    "When the TV shows a debugging request for this computer, choose Allow."
 )
 MAGISK_OPEN = (
     "On the TV, open Settings > Apps > See all apps > Magisk > Open.\n"
@@ -56,20 +56,16 @@ MAGISK_OPEN = (
 )
 ROOT_ACCESS_HELP = (
     MAGISK_OPEN + "\n\n"
-    "Grant Shell (ADB) root access in Magisk. Do these in order:\n"
-    "1. In Magisk, open Settings (the gear, top-right) and set 'Superuser access'\n"
-    "   to 'Apps and ADB'. If it is 'Apps only' or 'Disabled', this computer's\n"
-    "   request is refused silently with NO prompt - this is the #1 reason people\n"
-    "   get stuck here.\n"
-    "2. Keep the TV remote in hand, then press Enter to retry. A 'Superuser Request'\n"
-    "   for 'Shell' should pop up on the TV - choose Grant/Allow. It disappears after\n"
-    "   a few seconds, so be ready.\n"
-    "3. If still no prompt, or you tapped Deny earlier, open Magisk's Superuser tab\n"
-    "   (the shield icon at the bottom):\n"
-    "   - If 'Shell' is listed, turn its switch ON (green = allowed), then retry.\n"
-    "   - To force a brand-new prompt, swipe the 'Shell' row away to delete it, then\n"
-    "     retry so the request comes again.\n"
-    "If Shell is already allowed, the check can pass without any new prompt."
+    "Then grant Shell (ADB) root access in Magisk, in order:\n\n"
+    "1. Open Magisk's Settings (gear, top-right) and set 'Superuser access' to 'Apps and ADB'.\n"
+    "   If it's on 'Apps only' or 'Disabled', this computer's request is refused silently with\n"
+    "   NO prompt - the #1 reason people get stuck here.\n\n"
+    "2. With the remote in hand, press Enter to retry. A 'Superuser Request' for 'Shell' pops up\n"
+    "   on the TV - choose Grant. It disappears after a few seconds, so be ready.\n\n"
+    "3. If no prompt appears (or you tapped Deny): open Magisk's Superuser tab (shield icon, bottom).\n"
+    "   - If 'Shell' is listed, turn its switch ON (green), then retry.\n"
+    "   - To force a fresh prompt, swipe the 'Shell' row away to delete it, then retry.\n\n"
+    "If Shell is already allowed, the check can pass without a new prompt."
 )
 PHASES = (
     "consent", "host", "baseline", "unlock", "unlock_reboot", "unlock_return", "debugging_after_unlock", "unlocked_check", "fetch", "patch", "build",
@@ -333,8 +329,7 @@ class Guide:
         return result
 
     def verify(self):
-        message = ("Stay at the TV with its remote before starting this check.\n"
-                   "Magisk's permission prompt expires quickly. Select Grant for Shell when it appears.\n\n"
+        message = ("Before this check, be at the TV with its remote - the Shell permission prompt disappears fast.\n\n"
                    + ROOT_ACCESS_HELP)
         while True:
             self.ui.wait(message, title=PAGE_TITLES["verify"])
@@ -392,20 +387,23 @@ class Guide:
                     self.advance("unlock_reboot")
                     continue
                 restart = ("The onn has already restarted." if results["unlock_reboot"]["already_rebooted"]
-                           else "The automatic restart was requested once. Watch the TV for Android Recovery.")
-                self.ui.wait(restart + "\n"
-                             "Complete the factory reset in Android Recovery on the TV.\n"
-                             "In recovery the TV remote usually does NOT work. Use the small physical button on TOP of the onn box:\n"
-                             "  - Tap it once (a short press) to move the highlight DOWN to 'Factory data reset'.\n"
-                             "  - Press and HOLD the button to select 'Factory data reset'.\n"
-                             "  - On the confirmation screen, tap once to move to 'Factory data reset' again, then press and HOLD to select it.\n"
-                             "  (If your remote does work in recovery, just select 'Factory data reset' and confirm the data wipe.)\n"
-                             "After the reset, reboot into Android if prompted. If the reset has already finished, continue with setup.\n"
+                           else "The automatic restart was requested once - watch the TV for Android Recovery.")
+                self.ui.wait(restart + "\n\n"
+                             "Complete the factory reset in Android Recovery on the TV.\n\n"
+                             "The TV remote usually does NOT work in recovery. Use the small physical button on TOP of the onn box:\n"
+                             "  - Short press = move the highlight DOWN one item.\n"
+                             "  - Press and HOLD = select the highlighted item.\n\n"
+                             "Steps:\n"
+                             "  1. Short-press until 'Factory data reset' is highlighted, then press and hold to select it.\n"
+                             "  2. On the confirmation screen, short-press to highlight 'Factory data reset' again, then press and hold to select it.\n"
+                             "  (If your remote DOES work in recovery, just select 'Factory data reset' and confirm the data wipe.)\n\n"
+                             "When the wipe finishes, let the onn reboot into Android (choose reboot if asked). If it already\n"
+                             "rebooted, just continue.\n"
                              "Finish the fresh Android setup and connect Ethernet or Wi-Fi.\n"
-                             "The next screen will help you turn debugging back on.")
+                             "The next screen walks you through turning debugging back on.")
                 self.advance("debugging_after_unlock")
             elif phase == "debugging_after_unlock":
-                self.ui.wait("After the factory reset, enable Developer mode and both debugging settings again.\n\n"
+                self.ui.wait("The factory reset turned Developer mode and the debugging switches off again. Turn them back on:\n\n"
                              + DEBUGGING_SETUP)
                 self.advance("unlocked_check")
             elif phase == "unlocked_check":
@@ -437,55 +435,56 @@ class Guide:
             elif phase in ("stock_boot", "root_boot"):
                 kind = "stock" if phase == "stock_boot" else "root"
                 if kind == "stock":
-                    message = ("This FIRST DSU boot is a test to check that temporary Android starts.\n"
-                               "Root is not installed during this test.\n"
-                               "The onn will restart and show an Android setup screen. Skip setup and sign-in.\n"
-                               "Then follow the next prompt to power-cycle back to original Android.\n"
-                               "After checking that return, the guide will start a SECOND DSU boot to install root.")
+                    message = ("This FIRST DSU boot is a test to confirm temporary Android starts. No root is installed on this boot.\n\n"
+                               "When the onn restarts, it shows an Android setup screen. Do NOT complete setup or sign in -\n"
+                               "just confirm you can see that screen.\n"
+                               "The next prompt has you power-cycle back to your normal Android, and then the guide does the\n"
+                               "SECOND boot, which installs root.")
                 else:
-                    message = ("The DSU test passed and your original Android was verified.\n"
-                               "This SECOND DSU boot is for root installation, after your final confirmation.\n"
-                               "The onn will restart into the installation system. Stay in it and leave the power on.\n"
-                               "Have the TV remote ready to connect Ethernet or Wi-Fi if needed.")
+                    message = ("The DSU test passed and your normal Android was verified.\n"
+                               "This SECOND DSU boot installs root - it runs after your final confirmation.\n\n"
+                               "When the onn restarts, it boots into the installation system. Stay in it and leave the power on.\n"
+                               "Have the TV remote ready in case you need to connect Wi-Fi or Ethernet.")
                 self.ui.wait(message)
                 self.ui.say("Requesting the one restart. A lost connection during restart is expected.")
                 self.act("stock_seen" if kind == "stock" else "root_setup", stage=results[kind + "_stage"]["stage"])
             elif phase == "stock_seen":
-                self.ui.wait("This FIRST temporary boot is the DSU test. Watch for the Android setup screen.\n"
-                             "Skip setup, Google sign-in and debugging settings. Root is not installed during this test.\n"
-                             "Next, you will power-cycle back to original Android. The guide will check it\n"
-                             "and then start a SECOND DSU boot for root installation.\n"
-                             "Continue only after you have seen that setup screen.")
+                self.ui.wait("You should now be on the temporary system's Android setup screen (the DSU test).\n"
+                             "Do NOT complete setup, sign in to Google, or change debugging - nothing is installed on this test boot.\n\n"
+                             "Continue only once you have actually seen that setup screen. Next you'll power-cycle back to normal Android.")
                 self.advance("stock_return_prompt")
             elif phase == "stock_return_prompt":
-                self.ui.wait("Now unplug the onn's power and plug it back in once. Wait for your original Android to return.\n"
-                             "The guide will check that original Android returned, then prepare a SECOND DSU boot to install root.\n"
-                             "If you have already done this, leave it running. Continue when the original system is back.")
+                self.ui.wait("Test passed. Now unplug the onn's power, wait a few seconds, and plug it back in once.\n"
+                             "Let your normal Android come back.\n\n"
+                             "The guide will confirm normal Android returned, then prepare the SECOND boot that installs root.\n"
+                             "If you've already power-cycled, just leave it running and continue once normal Android is back.")
                 self.advance("stock_return")
             elif phase == "stock_return":
                 self.ui.say("\nChecking that your original Android returned...")
                 self.act("root_stage", stage=results["stock_stage"]["stage"], observed_setup=True, power_cycled_back=True)
             elif phase == "root_setup":
-                self.ui.wait("This SECOND temporary boot is the root installation system. Stay in it; leave the power on.\n"
+                self.ui.wait("This SECOND temporary boot is the root installation system. Stay in it and leave the power on.\n\n"
                              "On the TV, do ONLY these steps, in order:\n"
                              "  1. Pair the remote when it asks.\n"
-                             "  2. Choose 'Set up manually' (manual remote/TV setup) - do NOT use a phone/Quick Setup.\n"
-                             "  3. Connect to Wi-Fi (or plug in Ethernet).\n"
-                             "  4. STOP at the Google sign-in screen. Do NOT sign in.\n"
-                             "Debugging access for this computer is already prepared in this temporary image, so do NOT\n"
-                             "open developer/debugging settings and do NOT sign in to Google.\n"
-                             "Once Wi-Fi (or Ethernet) is connected and you are at the sign-in screen, press Enter here to continue.\n"
-                             "The guide will check the connection and ask for your confirmation before installing root.")
+                             "  2. Choose 'Set up manually' - do NOT use a phone or Quick Setup.\n"
+                             "  3. Connect Wi-Fi (or plug in Ethernet).\n"
+                             "  4. STOP at the Google sign-in screen. Do NOT sign in.\n\n"
+                             "This computer's debugging access is already built into this temporary image, so do NOT open\n"
+                             "developer/debugging settings and do NOT sign in to Google.\n\n"
+                             "When Wi-Fi (or Ethernet) is connected and you're at the sign-in screen, press Enter to continue.\n"
+                             "The guide will check the connection, then ask you to confirm before installing root.")
                 self.advance("root_ready")
             elif phase == "root_ready":
                 self.ui.say("\nChecking the temporary system before installation...")
                 self.act("flash_consent", stage=results["root_stage"]["stage"])
             elif phase == "flash_consent":
-                self.ui.accept(support_notice + "Ready to install permanent root on " + self.state["name"] + ".\n"
-                               "This will save and check the original image, install the prepared image once, and check it.\n"
-                               "Once verification passes, this will restart the onn automatically.\n"
-                               "This write could brick the onn. A backup does not guarantee recovery.\n"
-                               "Keep its power and network connection steady until the result is shown.")
+                self.ui.accept(support_notice + "Ready to install permanent root on " + self.state["name"] + ".\n\n"
+                               "The guide will:\n"
+                               "  1. Back up and check your original image.\n"
+                               "  2. Install the prepared root image once, and verify it.\n"
+                               "  3. Restart the onn automatically once verification passes.\n\n"
+                               "This write could brick the onn, and a backup does not guarantee recovery.\n"
+                               "Keep the power and network connection steady until the result is shown.")
                 self.state["install_accepted"] = True
                 self.advance("install")
             elif phase == "install":
@@ -504,18 +503,30 @@ class Guide:
                     continue
                 restart = ("Your original Android has already restarted." if results["install_reboot"]["already_rebooted"]
                            else "The installed image passed verification and the automatic restart was requested once.")
-                self.ui.wait(restart + "\nWait for your original Android to return. Leave Magisk setup for the next step.")
+                self.ui.wait(restart + "\n\nWait for your normal Android to come back. Don't open Magisk yet - that's the next step.")
                 self.advance("normal_check")
             elif phase == "normal_check":
                 self.ui.say("\nConfirming that the original Android has returned...")
                 self.act("magisk_setup", patch_result=results["patch"]["patch_result"], install=results["install"])
             elif phase == "magisk_setup":
-                self.ui.wait(MAGISK_OPEN + "\n\nAccept its 'Requires additional setup' message and let it restart.\n"
-                             "When Android returns, use the same Settings path to open Magisk again.\n"
-                             "If that setup restart already finished, continue without repeating it.\n\n"
-                             "While you are in Magisk, open its Settings (gear, top-right) and set\n"
-                             "'Superuser access' to 'Apps and ADB'. The next step needs this, and setting\n"
-                             "it now means the Shell permission prompt will actually appear.")
+                self.ui.wait(
+                    "Finish Magisk's own setup, then turn on ADB root. Step by step:\n\n"
+                    "1. Open Magisk: on the TV, Settings > Apps > See all apps > Magisk > Open.\n"
+                    "   (Magisk may not appear in the regular Google TV app list.)\n\n"
+                    "   IMPORTANT: Do NOT update the Magisk app if it offers to - keep version\n"
+                    "   30.7. A newer version (31+) changes these screens and can break the setup.\n\n"
+                    "2. If Magisk shows 'Requires additional setup', tap OK/Install and let it\n"
+                    "   reboot the box. That finishes the root install - it is NOT a module, and\n"
+                    "   you install no modules here (the guide offers those at the very end).\n"
+                    "   When Android returns, open Magisk again the same way. If that reboot\n"
+                    "   already happened, just continue.\n\n"
+                    "3. In Magisk, open Settings (the gear, top-right) and set 'Superuser access'\n"
+                    "   to 'Apps and ADB'. This is the #1 place people get stuck: if it is left on\n"
+                    "   'Apps only' or 'Disabled', the computer's root request is refused silently,\n"
+                    "   with NO prompt on the TV.\n\n"
+                    "Heads up for the next step: the computer asks the box for root, and a\n"
+                    "'Superuser Request' for 'Shell' pops up ON THE TV. Choose Grant - it\n"
+                    "disappears after a few seconds, so keep the remote in hand and be ready.")
                 self.advance("verify")
             elif phase == "verify":
                 self.verify()
@@ -531,11 +542,11 @@ class Guide:
                 require(all(results.get(step, {}).get(flag) is True for step, flag in (
                     ("install", "verified_flash"), ("verify", "root_verified"), ("cleanup", "cleanup_completed"),
                     ("updates_check", "automatic_system_updates_disabled"))), "Saved completion proof is incomplete.")
-                self.ui.say("\nSaved successful result for " + self.state["name"] + ":\n"
-                            "  Unlocked. Permanent Magisk 30.7 root verified after restart.\n"
-                            "  Temporary Android removed. Automatic system updates turned off.\n"
-                            "Keep this computer's work folder: it contains your backups and progress.\n"
-                            "To work on another onn, run the guide again and choose that device.")
+                self.ui.say("\nDone! " + self.state["name"] + " is unlocked and rooted:\n"
+                            "  - Permanent Magisk 30.7 root, verified after restart.\n"
+                            "  - Temporary Android removed; automatic system updates turned off.\n\n"
+                            "Keep this computer's work folder - it holds your backups and progress.\n"
+                            "To set up another onn, run the guide again and choose that device.")
                 return
             else:
                 raise Stop("Unknown saved guide step. No operation was started.")
